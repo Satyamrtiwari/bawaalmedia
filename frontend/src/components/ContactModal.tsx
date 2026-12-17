@@ -8,6 +8,7 @@ import { AlertTriangle, CheckCircle2, Loader2, Mail, X } from "lucide-react";
 import {
   SITE_CONFIG,
   WHAT_WE_DO_CONTENT,
+  type ServiceItem,
   type VisualMode,
 } from "@/data/site-content";
 import {
@@ -15,7 +16,8 @@ import {
   useDialogAccessibility,
 } from "@/hooks/useDialogAccessibility";
 
-export const ALLOWED_SERVICES = WHAT_WE_DO_CONTENT.services.map((s) => s.title);
+export const ALLOWED_SERVICES: readonly ServiceItem["id"][] =
+  WHAT_WE_DO_CONTENT.services.map((s) => s.id);
 
 export const leadSchema = z.object({
   name: z
@@ -42,7 +44,14 @@ export const leadSchema = z.object({
     .max(120, "Company name must be 120 characters or fewer.")
     .optional(),
   services: z
-    .array(z.string())
+    .array(
+      z.enum(
+        ALLOWED_SERVICES as [
+          ServiceItem["id"],
+          ...ServiceItem["id"][],
+        ]
+      )
+    )
     .min(1, "Pick at least one service you want Bawaal on.")
     .max(8, "Select up to 8 services."),
   message: z
@@ -50,7 +59,7 @@ export const leadSchema = z.object({
     .trim()
     .min(10, "Tell us a bit more about your idea (at least 10 characters).")
     .max(2000, "Message must be 2000 characters or fewer."),
-  website: z.string().max(200).optional(), // hidden honeypot
+  hpCheck: z.string().max(200).optional(), // hidden honeypot mapped to payload.website
 });
 
 export type LeadFormValues = z.infer<typeof leadSchema>;
@@ -98,58 +107,63 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
       company: "",
       services: [],
       message: "",
-      website: "",
+      hpCheck: "",
     },
   });
 
   const selectedServices = watch("services");
 
-  const toggleService = (title: string) => {
-    const next = selectedServices.includes(title)
-      ? selectedServices.filter((s) => s !== title)
-      : [...selectedServices, title];
+  const toggleService = (serviceId: ServiceItem["id"]) => {
+    const next = selectedServices.includes(serviceId)
+      ? selectedServices.filter((s) => s !== serviceId)
+      : [...selectedServices, serviceId];
     setValue("services", next, { shouldValidate: true });
   };
 
   const onSubmit = async (data: LeadFormValues) => {
-    if (data.website) {
-      setSubmitState("success");
-      return;
-    }
-
     setSubmitState("submitting");
     setErrorMsg("");
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL?.trim();
+    const apiBase = process.env.NEXT_PUBLIC_API_URL?.trim() ?? "";
+    const endpoint = apiBase
+      ? `${apiBase.replace(/\/$/, "")}/api/v1/leads`
+      : "/api/v1/leads";
 
     try {
-      if (!apiBase) {
-        await new Promise((r) => setTimeout(r, 600));
-        setSubmitState("success");
-        reset();
-        return;
+      let res: Response;
+      try {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: data.name,
+            email: data.email,
+            phone: data.phone || null,
+            company: data.company || null,
+            services: data.services,
+            message: data.message,
+            website: data.hpCheck || "",
+          }),
+        });
+      } catch {
+        throw new Error(
+          "Couldn't reach the server right now. Please try again or email us directly."
+        );
       }
-
-      const res = await fetch(`${apiBase.replace(/\/$/, "")}/api/v1/leads`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-          phone: data.phone || null,
-          company: data.company || null,
-          services: data.services,
-          message: data.message,
-          website: data.website || "",
-        }),
-      });
 
       if (!res.ok) {
         let detail =
-          "We couldn't submit your brief right now. Please try again or email us directly.";
+          res.status === 429
+            ? "Too many requests, try again later."
+            : `We couldn't submit your brief right now. Please try again or email ${SITE_CONFIG.email} directly.`;
         try {
-          const payload = (await res.json()) as { detail?: string };
-          if (typeof payload.detail === "string" && payload.detail.length > 0) {
+          const payload = (await res.json()) as {
+            detail?: string;
+            error?: { message?: string };
+          };
+          if (typeof payload.error?.message === "string" && payload.error.message.length > 0) {
+            detail = payload.error.message;
+          } else if (typeof payload.detail === "string" && payload.detail.length > 0) {
             detail = payload.detail;
           }
         } catch {
@@ -163,9 +177,9 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
     } catch (err) {
       setSubmitState("error");
       setErrorMsg(
-        err instanceof Error
+        err instanceof Error && err.message
           ? err.message
-          : "Network error. Please email connect@bawaalmedia.com directly."
+          : `Network error. Please email ${SITE_CONFIG.email} directly.`
       );
     }
   };
@@ -222,7 +236,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
           </button>
         </div>
 
-        {/* Scrollable Inner Area (content-sized when short, internal scroll if taller than 90dvh) */}
+        {/* Scrollable Inner Area */}
         <div
           data-lenis-prevent
           className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"
@@ -268,15 +282,22 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                 className="space-y-4"
                 noValidate
               >
-                {/* Hidden Honeypot */}
-                <div className="sr-only" aria-hidden="true">
-                  <label htmlFor="lead-website">Leave this blank</label>
+                {/* Hidden Honeypot (off-screen & autofill-resistant) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden opacity-0"
+                >
                   <input
-                    id="lead-website"
+                    id="lead-hp"
                     type="text"
                     tabIndex={-1}
+                    aria-hidden="true"
                     autoComplete="off"
-                    {...register("website")}
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                    {...register("hpCheck")}
                   />
                 </div>
 
@@ -291,13 +312,16 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                     <input
                       id="lead-name"
                       type="text"
+                      autoComplete="name"
                       placeholder="Your name"
                       aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? "lead-name-error" : undefined}
                       {...register("name")}
                       className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.name && (
                       <p
+                        id="lead-name-error"
                         role="alert"
                         className={`mt-1 text-xs font-bold ${
                           isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"
@@ -318,13 +342,18 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                     <input
                       id="lead-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="you@brand.com"
                       aria-invalid={Boolean(errors.email)}
+                      aria-describedby={
+                        errors.email ? "lead-email-error" : undefined
+                      }
                       {...register("email")}
                       className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.email && (
                       <p
+                        id="lead-email-error"
                         role="alert"
                         className={`mt-1 text-xs font-bold ${
                           isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"
@@ -347,13 +376,18 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                     <input
                       id="lead-phone"
                       type="tel"
+                      autoComplete="tel"
                       placeholder="+91 98..."
                       aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={
+                        errors.phone ? "lead-phone-error" : undefined
+                      }
                       {...register("phone")}
                       className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.phone && (
                       <p
+                        id="lead-phone-error"
                         role="alert"
                         className={`mt-1 text-xs font-bold ${
                           isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"
@@ -374,13 +408,18 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                     <input
                       id="lead-company"
                       type="text"
+                      autoComplete="organization"
                       placeholder="Brand / Company"
                       aria-invalid={Boolean(errors.company)}
+                      aria-describedby={
+                        errors.company ? "lead-company-error" : undefined
+                      }
                       {...register("company")}
                       className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.company && (
                       <p
+                        id="lead-company-error"
                         role="alert"
                         className={`mt-1 text-xs font-bold ${
                           isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"
@@ -392,18 +431,27 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                   </div>
                 </div>
 
-                <div>
-                  <span className="font-mono-label mb-2 block text-xs font-bold uppercase tracking-wider">
+                <div
+                  role="group"
+                  aria-labelledby="lead-services-label"
+                  aria-describedby={
+                    errors.services ? "lead-services-error" : undefined
+                  }
+                >
+                  <span
+                    id="lead-services-label"
+                    className="font-mono-label mb-2 block text-xs font-bold uppercase tracking-wider"
+                  >
                     Services of Interest *
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {WHAT_WE_DO_CONTENT.services.map((srv) => {
-                      const checked = selectedServices.includes(srv.title);
+                      const checked = selectedServices.includes(srv.id);
                       return (
                         <button
-                          key={srv.number}
+                          key={srv.id}
                           type="button"
-                          onClick={() => toggleService(srv.title)}
+                          onClick={() => toggleService(srv.id)}
                           aria-pressed={checked}
                           className={`font-mono-label border-2 px-2.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B1D] ${
                             checked
@@ -418,6 +466,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                   </div>
                   {errors.services && (
                     <p
+                      id="lead-services-error"
                       role="alert"
                       className={`mt-1.5 text-xs font-bold ${
                         isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"
@@ -438,13 +487,18 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                   <textarea
                     id="lead-message"
                     rows={3}
+                    autoComplete="off"
                     placeholder="Tell us about your brand, campaign, or what needs a little Bawaal..."
                     aria-invalid={Boolean(errors.message)}
+                    aria-describedby={
+                      errors.message ? "lead-message-error" : undefined
+                    }
                     {...register("message")}
                     className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                   />
                   {errors.message && (
                     <p
+                      id="lead-message-error"
                       role="alert"
                       className={`mt-1 text-xs font-bold ${
                         isBawaal ? "text-[#FFD100]" : "text-[#B91C1C]"

@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Users, ArrowUpRight } from "lucide-react";
+import { Users, UserPlus, ArrowUpRight } from "lucide-react";
 import { TEAM_CONTENT, type VisualMode } from "@/data/site-content";
-import { TEAM_MEMBERS, isAvatarPlaceholder } from "@/data/team";
+import {
+  FUTURE_MEMBER_SLOT,
+  TEAM_MEMBERS,
+  isAvatarPlaceholder,
+} from "@/data/team";
 import { MagneticButton } from "./MagneticButton";
 import { TeamModal } from "./TeamModal";
 
@@ -52,7 +56,7 @@ export function TeamSection({ mode }: TeamSectionProps) {
               {TEAM_CONTENT.body}
             </p>
 
-            {/* 5 Team Faces + Meet the Team Trigger */}
+            {/* 5 Team Faces + 6th Future Member Slot + Meet the Team Trigger */}
             <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
               <ul
                 aria-label="Bawaal Media team members"
@@ -63,7 +67,7 @@ export function TeamSection({ mode }: TeamSectionProps) {
                   return (
                     <li
                       key={member.id}
-                      style={{ zIndex: TEAM_MEMBERS.length - idx }}
+                      style={{ zIndex: TEAM_MEMBERS.length + 1 - idx }}
                       title={`${member.name} — ${member.role}`}
                       className={`poster-shadow-sm relative h-12 w-12 shrink-0 overflow-hidden border-2 bg-[#FFD100] transition-transform duration-200 hover:z-20 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-14 sm:w-14 ${
                         isBawaal ? "border-[#F4F1EA]" : "border-[#0B0B0D]"
@@ -87,6 +91,19 @@ export function TeamSection({ mode }: TeamSectionProps) {
                     </li>
                   );
                 })}
+
+                <li
+                  style={{ zIndex: 1 }}
+                  title={`${FUTURE_MEMBER_SLOT.title}, ${FUTURE_MEMBER_SLOT.subtitle.toLowerCase()}`}
+                  aria-label={`${FUTURE_MEMBER_SLOT.title}, ${FUTURE_MEMBER_SLOT.subtitle}`}
+                  className={`relative flex h-12 w-12 shrink-0 items-center justify-center border-2 border-dashed sm:h-14 sm:w-14 ${
+                    isBawaal
+                      ? "border-[#F4F1EA]/55 bg-[#141418] text-[#F4F1EA]/75"
+                      : "border-[#0B0B0D]/65 bg-[#FFFFFF] text-[#0B0B0D]/65"
+                  }`}
+                >
+                  <UserPlus className="h-5 w-5" aria-hidden="true" />
+                </li>
               </ul>
 
               <MagneticButton

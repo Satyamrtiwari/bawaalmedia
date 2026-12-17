@@ -17,16 +17,24 @@ dist/
 *.tsbuildinfo
 next-env.d.ts
 
-# Environment files (keep examples)
+# Environment & secret files (keep .env.example only)
 .env
 .env.*
 !.env.example
 !.env.*.example
+*.pem
+*.key
+*.crt
 
-# Deployment
+# Deployment & test artifacts
 .vercel
+playwright-report/
+test-results/
+coverage/
+.coverage
+htmlcov/
 
-# Python / FastAPI (future backend)
+# Python / FastAPI & local SQLite databases
 __pycache__/
 *.py[cod]
 *$py.class
@@ -36,14 +44,22 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 
-# Logs
+# Logs & temporary files
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.tmp
+*.bak
 
 # OS & Editor files
 .DS_Store
@@ -54,5 +70,5 @@ Desktop.ini
 *.swp
 *.swo
 
-# Local copy brief
-BAWAAL MEDIA.pdf
+# Documents / local briefs
+*.pdf

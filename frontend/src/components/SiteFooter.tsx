@@ -73,7 +73,7 @@ export function SiteFooter({ mode }: SiteFooterProps) {
             <ul className="flex flex-wrap gap-2.5">
               {FOOTER_CONTENT.socials.map((item) =>
                 item.href ? (
-                  <li key={item.label}>
+                  <li key={item.label} className="basis-full sm:basis-auto">
                     <a
                       href={item.href}
                       data-cursor="interactive"

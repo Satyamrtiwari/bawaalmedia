@@ -27,6 +27,15 @@ export interface AboutContent {
 }
 
 export interface ServiceItem {
+  readonly id:
+    | "strategy-planning"
+    | "social-media-management"
+    | "content-creation"
+    | "design-branding"
+    | "video-production"
+    | "website-design-development"
+    | "performance-marketing"
+    | "digital-growth-analytics";
   readonly number: string;
   readonly title: string;
   readonly hook: string;
@@ -90,10 +99,13 @@ export interface FooterContent {
   readonly stampLabel: string;
 }
 
+export const CONTACT_EMAIL: string =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "dev@bawaalmedia.com";
+
 export const SITE_CONFIG = {
   brandName: "BAWAAL MEDIA.",
   domain: "bawaalmedia.com",
-  email: "connect@bawaalmedia.com",
+  email: CONTACT_EMAIL,
   tagline: "We Don't Do Ordinary. We Do Bawaal.",
   features: {
     showWhyBawaal: true,
@@ -146,6 +158,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
   ctaLabel: "EXPLORE WHAT WE CAN DO FOR YOU",
   services: [
     {
+      id: "strategy-planning",
       number: "01",
       title: "Strategy & Planning",
       hook: "Because random posting isn't a strategy.",
@@ -159,6 +172,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "vermilion",
     },
     {
+      id: "social-media-management",
       number: "02",
       title: "Social Media Management",
       hook: "Your brand deserves more than just a posting schedule.",
@@ -172,6 +186,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "blue",
     },
     {
+      id: "content-creation",
       number: "03",
       title: "Content Creation",
       hook: "Ideas are easy. Making people stop scrolling? That's the art.",
@@ -187,6 +202,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "pink",
     },
     {
+      id: "design-branding",
       number: "04",
       title: "Design & Branding",
       hook: "Looking good is just the beginning. Being remembered is the goal.",
@@ -200,6 +216,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "vermilion",
     },
     {
+      id: "video-production",
       number: "05",
       title: "Video Production & Editing",
       hook: "Lights. Camera. Bawaal.",
@@ -214,6 +231,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "blue",
     },
     {
+      id: "website-design-development",
       number: "06",
       title: "Website Design & Development",
       hook: "Your digital first impression deserves to be a good one.",
@@ -227,6 +245,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "pink",
     },
     {
+      id: "performance-marketing",
       number: "07",
       title: "Performance Marketing",
       hook: "Less guessing. More growing.",
@@ -241,6 +260,7 @@ export const WHAT_WE_DO_CONTENT: WhatWeDoContent = {
       accent: "vermilion",
     },
     {
+      id: "digital-growth-analytics",
       number: "08",
       title: "Digital Growth & Analytics",
       hook: "We don't just hit publish. We track what happens next.",
@@ -312,7 +332,7 @@ export const FINAL_CTA_CONTENT: FinalCtaContent = {
   headingLine2: "LET'S MAKE SOME BAWAAL.",
   body: "Enough scrolling. Let's start creating. Got an idea? A business? A brand that needs a little Bawaal? We're listening.",
   ctaLabel: "START A CONVERSATION",
-  email: "connect@bawaalmedia.com",
+  email: CONTACT_EMAIL,
 } as const;
 
 export const FOOTER_CONTENT: FooterContent = {
@@ -337,7 +357,7 @@ export const FOOTER_CONTENT: FooterContent = {
     },
     {
       label: "Email",
-      href: "mailto:connect@bawaalmedia.com",
+      href: `mailto:${CONTACT_EMAIL}`,
     },
   ],
   easterEggText: "YOU MADE IT TO THE END. CLEARLY, YOU HAVE GREAT TASTE.",

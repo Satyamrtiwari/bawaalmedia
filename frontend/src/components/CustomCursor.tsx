@@ -8,6 +8,7 @@ export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState(false);
+  const [overNavText, setOverNavText] = useState(false);
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -34,6 +35,7 @@ export function CustomCursor() {
         target?.closest('a, button, [data-cursor="interactive"]')
       );
       setActive(interactive);
+      setOverNavText(Boolean(target?.closest("header nav a")));
     };
 
     const onLeave = () => setVisible(false);
@@ -61,17 +63,24 @@ export function CustomCursor() {
   if (!enabled || !visible) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 hidden lg:block" aria-hidden="true">
+    <div
+      className="pointer-events-none fixed inset-0 z-50 hidden lg:block"
+      aria-hidden="true"
+    >
       <div
         ref={ringRef}
-        className={`fixed -left-4 -top-4 h-8 w-8 rounded-full border-2 border-[#FF3B1D] transition-[width,height,margin,opacity] duration-150 ${
-          active ? "-left-6 -top-6 h-12 w-12 opacity-60" : "opacity-90"
+        className={`fixed left-0 top-0 rounded-full border-2 border-[#FF3B1D] transition-[width,height,margin,opacity] duration-150 ${
+          overNavText
+            ? "-ml-4 -mt-4 h-8 w-8 opacity-0"
+            : active
+              ? "-ml-6 -mt-6 h-12 w-12 opacity-60"
+              : "-ml-4 -mt-4 h-8 w-8 opacity-90"
         }`}
       />
       <div
         ref={dotRef}
-        className={`fixed -left-1 -top-1 h-2 w-2 rounded-full bg-[#FF3B1D] transition-opacity duration-150 ${
-          active ? "opacity-0" : "opacity-100"
+        className={`fixed -ml-1 -mt-1 left-0 top-0 h-2 w-2 rounded-full bg-[#FF3B1D] transition-opacity duration-150 ${
+          active || overNavText ? "opacity-0" : "opacity-100"
         }`}
       />
     </div>
