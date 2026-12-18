@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     admin_api_key: str = Field(default="")
 
     lead_notify_email: str = Field(default="dev@bawaalmedia.com")
+    resend_api_key: str = Field(default="")
+    resend_from: str = Field(default="Bawaal Media <onboarding@resend.dev>")
     smtp_host: str = Field(default="")
     smtp_port: int = Field(default=587)
     smtp_username: str = Field(default="")

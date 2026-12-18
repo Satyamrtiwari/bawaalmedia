@@ -80,21 +80,11 @@ cd backend
   - `backend/.env`: `LEAD_NOTIFY_EMAIL=dev@bawaalmedia.com` (supports comma-separated addresses)
   - Switching to `connect@bawaalmedia.com` later only requires updating these two values.
 
-- **Real SMTP setup (`backend/.env`):**
-  - If `SMTP_HOST` is blank, lead notifications are safely logged as structured JSON without failing submissions.
-  - To send real emails from your machine using a **Gmail App Password** (turn on 2-Step Verification in Google Account → Security → App Passwords):
-
-    ```env
-    LEAD_NOTIFY_EMAIL=dev@bawaalmedia.com
-    SMTP_HOST=smtp.gmail.com
-    SMTP_PORT=587
-    SMTP_USERNAME=your.gmail@gmail.com
-    SMTP_PASSWORD=your16charapppassword
-    SMTP_FROM=your.gmail@gmail.com
-    SMTP_USE_TLS=true
-    ```
-
-  - Notifications are sent to `LEAD_NOTIFY_EMAIL` from `SMTP_FROM` with the visitor's email set as `Reply-To`. Email failures are logged without losing the saved lead.
+- **Email delivery (`backend/.env`):**
+  - **Resend (HTTPS port `443`, recommended for cloud/Render):** Set `RESEND_API_KEY` (and `RESEND_FROM`, defaulting to `Bawaal Media <onboarding@resend.dev>`). When `RESEND_API_KEY` is set, notifications are sent via Resend with visitor `Reply-To`.
+  - **SMTP (localhost):** When `RESEND_API_KEY` is blank and `SMTP_HOST` is set (cPanel SSL `465` or Gmail STARTTLS `587`), notifications are sent via SMTP.
+  - **Log-only fallback:** If both `RESEND_API_KEY` and `SMTP_HOST` are blank, lead notifications are safely logged as structured JSON without failing submissions.
+  - Email failures are logged without losing the saved lead.
 
 - **Rate limiting (`backend/.env`):**
   - Controlled by `RATE_LIMIT_MAX` (default `5` for production) and `RATE_LIMIT_WINDOW_SECONDS` (default `600`).

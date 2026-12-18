@@ -263,6 +263,87 @@ async def test_create_lead_email_failure_still_saves_lead(
         assert rows[0].email == "aarav@example.com"
 
 
+async def test_create_lead_sends_via_resend_when_configured(
+    client: AsyncClient,
+    db_session_factory,
+    test_settings: Settings,
+    caplog,
+) -> None:
+    test_settings.resend_api_key = "re_test_key_123"
+    test_settings.resend_from = "Bawaal Media <onboarding@resend.dev>"
+    captured = {}
+
+    class FakeResponse:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"id": "email_123"}
+
+    def fake_httpx_post(url, headers=None, json=None, timeout=None):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["json"] = json
+        return FakeResponse()
+
+    with caplog.at_level("INFO", logger="bawaal.email"):
+        with patch("app.services.email.httpx.post", side_effect=fake_httpx_post):
+            with patch("app.services.email.send_smtp_email") as mock_smtp:
+                response = await client.post("/api/v1/leads", json=valid_lead_payload())
+
+    assert response.status_code == 201
+    mock_smtp.assert_not_called()
+    assert captured["url"] == "https://api.resend.com/emails"
+    assert captured["headers"]["Authorization"] == "Bearer re_test_key_123"
+    assert captured["json"]["from"] == "Bawaal Media <onboarding@resend.dev>"
+    assert captured["json"]["to"] == ["first@example.com", "second@example.com"]
+    assert captured["json"]["reply_to"] == "aarav@example.com"
+    assert any(
+        r.message == "lead_notification_sent"
+        and getattr(r, "provider", None) == "resend"
+        for r in caplog.records
+    )
+
+    async with db_session_factory() as session:
+        rows = (await session.execute(select(Lead))).scalars().all()
+        assert len(rows) == 1
+
+
+async def test_create_lead_resend_failure_still_saves_lead(
+    client: AsyncClient,
+    db_session_factory,
+    test_settings: Settings,
+    caplog,
+) -> None:
+    import httpx as real_httpx
+
+    test_settings.resend_api_key = "re_secret_should_never_log"
+    req = real_httpx.Request("POST", "https://api.resend.com/emails")
+    resp = real_httpx.Response(403, request=req)
+
+    def failing_post(*_args, **_kwargs):
+        raise real_httpx.HTTPStatusError("Forbidden", request=req, response=resp)
+
+    with caplog.at_level("ERROR", logger="bawaal.email"):
+        with patch("app.services.email.httpx.post", side_effect=failing_post):
+            response = await client.post("/api/v1/leads", json=valid_lead_payload())
+
+    assert response.status_code == 201
+    assert any(
+        r.message == "lead_notification_failed"
+        and getattr(r, "provider", None) == "resend"
+        and getattr(r, "status_code", None) == 403
+        for r in caplog.records
+    )
+    assert "re_secret_should_never_log" not in caplog.text
+
+    async with db_session_factory() as session:
+        rows = (await session.execute(select(Lead))).scalars().all()
+        assert len(rows) == 1
+
+
 async def test_get_leads_admin_auth(
     client: AsyncClient,
     test_settings: Settings,
