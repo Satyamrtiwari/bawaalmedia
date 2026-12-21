@@ -16,6 +16,7 @@ from app.schemas.lead import (
     LeadListResponse,
     LeadRead,
 )
+from app.services.admin_leads import record_audit_event
 from app.services.email import send_lead_notification_task
 from app.services.leads import create_lead, list_leads
 
@@ -38,7 +39,7 @@ async def submit_lead(
     rate_limiter: InMemoryRateLimiter = Depends(get_leads_rate_limiter),
 ) -> LeadCreateResponse:
     """Validate, rate-limit, persist, and queue notification for a new lead."""
-    client_ip = extract_client_ip(request, settings.trust_proxy_headers)
+    client_ip = extract_client_ip(request, settings.effective_trusted_proxy_hops)
     rate_limiter.configure(
         settings.rate_limit_max,
         settings.rate_limit_window_seconds,
@@ -68,6 +69,15 @@ async def submit_lead(
         return LeadCreateResponse()
 
     lead = await create_lead(db, payload)
+    await record_audit_event(
+        db,
+        actor=None,
+        action="lead_created",
+        target_type="lead",
+        target_id=lead.id,
+        detail="Submitted via website contact form",
+    )
+    await db.commit()
     logger.info(
         "lead_created",
         extra={

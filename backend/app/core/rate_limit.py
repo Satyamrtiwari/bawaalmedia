@@ -8,7 +8,7 @@ from app.core.errors import AppError
 
 
 class InMemoryRateLimiter:
-    """Sliding-window per-IP rate limiter."""
+    """Sliding-window per-IP rate limiter for public endpoints."""
 
     def __init__(
         self,
@@ -59,13 +59,26 @@ class InMemoryRateLimiter:
             bucket.append(now)
 
 
-def extract_client_ip(request: Request, trust_proxy_headers: bool) -> str:
-    if trust_proxy_headers:
-        forwarded_for = request.headers.get("x-forwarded-for", "")
-        if forwarded_for:
-            first = forwarded_for.split(",")[0].strip()
-            if first:
-                return first
-    if request.client and request.client.host:
-        return request.client.host
-    return "unknown"
+def extract_client_ip(request: Request, trusted_proxy_hops: int | bool = 0) -> str:
+    """Extract client IP safely without trusting spoofed leading X-Forwarded-For values.
+
+    - trusted_proxy_hops == 0: ignore X-Forwarded-For, use request.client.host.
+    - trusted_proxy_hops == N: pick the N-th IP from the RIGHT of X-Forwarded-For
+      (e.g. N=1 directly behind Render, N=2 behind Vercel proxy -> Render).
+      If fewer than N hops are present, fall back to request.client.host.
+    """
+    hops_count = int(trusted_proxy_hops) if not isinstance(trusted_proxy_hops, bool) else (1 if trusted_proxy_hops else 0)
+    direct_host = request.client.host if (request.client and request.client.host) else "unknown"
+
+    if hops_count <= 0:
+        return direct_host
+
+    forwarded_for = request.headers.get("x-forwarded-for", "")
+    if not forwarded_for:
+        return direct_host
+
+    hops = [part.strip() for part in forwarded_for.split(",") if part.strip()]
+    if len(hops) >= hops_count:
+        return hops[-hops_count]
+
+    return direct_host

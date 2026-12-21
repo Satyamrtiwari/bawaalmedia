@@ -1,3 +1,19 @@
-from app.models.lead import Base, Lead
+from app.models.lead import (
+    AuditLog,
+    Base,
+    Lead,
+    LeadNote,
+    LoginAttempt,
+    User,
+    UserSession,
+)
 
-__all__ = ["Base", "Lead"]
+__all__ = [
+    "AuditLog",
+    "Base",
+    "Lead",
+    "LeadNote",
+    "LoginAttempt",
+    "User",
+    "UserSession",
+]

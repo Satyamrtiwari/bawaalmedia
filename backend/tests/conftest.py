@@ -16,16 +16,23 @@ from app.models import Base
 def test_settings(tmp_path: Path) -> Settings:
     db_path = tmp_path / "test_bawaal.db"
     return Settings(
+        _env_file=None,
         app_env="test",
         log_level="WARNING",
         database_url=f"sqlite+aiosqlite:///{db_path.as_posix()}",
         cors_origins="https://preview.example.com",
+        frontend_origin="https://preview.example.com",
+        cookie_secure=False,
         admin_api_key="test-super-secret-admin-key",
         lead_notify_email="first@example.com, second@example.com",
+        resend_api_key="",
         smtp_host="",
         smtp_from="noreply@example.com",
         rate_limit_max=5,
         rate_limit_window_seconds=600,
+        login_rate_limit_max=5,
+        login_rate_limit_window_seconds=900,
+        trusted_proxy_hops=0,
     )
 
 

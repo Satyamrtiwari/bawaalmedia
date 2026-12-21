@@ -10,12 +10,12 @@ Local full-stack website for **Bawaal Media**: Next.js 15 frontend (Marigold Pop
 ├── backend/
 │   ├── alembic/             # Async Alembic migrations (SQLite)
 │   ├── app/
-│   │   ├── api/             # /health and /api/v1/leads routers
-│   │   ├── core/            # Config, DB, errors, JSON logging, rate limit, auth
+│   │   ├── api/             # /health, /api/v1/leads, /api/v1/auth, /api/v1/admin/leads
+│   │   ├── core/            # Config, DB, errors, JSON logging, rate limit, auth/RBAC
 │   │   ├── models/          # SQLAlchemy 2 ORM models
 │   │   ├── schemas/         # Pydantic v2 validation & response schemas
-│   │   ├── scripts/         # CLI helpers (python -m app.scripts.list_leads)
-│   │   └── services/        # Lead persistence & SMTP email notifications
+│   │   ├── scripts/         # CLI helpers (list_leads, test_email, hash_password, create_admin, reset_password)
+│   │   └── services/        # Lead persistence, auth, admin dashboard & email notifications
 │   ├── tests/               # pytest test suite
 │   ├── .env.example
 │   └── requirements.txt
@@ -69,6 +69,39 @@ To print all leads stored in `backend/bawaal.db` without calling the admin HTTP 
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m app.scripts.list_leads
+```
+
+---
+
+## Admin Panel (`/admin`)
+
+- **Routes:**
+  - `/admin/login` — Sign in with email & password (shows a waking-up notice if the API takes > 5s).
+  - `/admin` — Protected leads dashboard (8 stat cards, 30-day leads chart, most-requested services, search/status/service/assignee/date-range/archived filters, unread dot, CSV export for admins, centred lead detail modal with notes thread, activity timeline, archive/restore, admin-only delete, and `"Reply by email"`).
+  - `/api/v1/[...path]` — Next.js same-origin proxy forwarding only `auth/*` and `admin/*` requests to `BACKEND_API_URL` (so HttpOnly session cookies stay first-party on Vercel).
+  - `robots.ts` disallows `/admin`, `/admin/`, and `/api/`.
+
+- **Admin environment variables (`backend/.env`):**
+  - `BOOTSTRAP_ADMIN_EMAIL` — Initial admin email (created once on startup if no admin exists).
+  - `BOOTSTRAP_ADMIN_PASSWORD_HASH` — Argon2id hash generated with `hash_password` (never store a plain password).
+  - `FRONTEND_ORIGIN` — Exact frontend origin allowed for CSRF checks (e.g. `http://localhost:3000` or `https://bawaalmedia.vercel.app`).
+  - `COOKIE_SECURE` — `false` on localhost HTTP, `true` in production HTTPS.
+  - `TRUSTED_PROXY_HOPS` — Number of trusted reverse-proxy hops when extracting client IP (`0` locally; `1` for direct Render traffic, `2` when traversing Vercel proxy → Render).
+
+- **Frontend environment variable (`frontend/.env.local` / Vercel):**
+  - `BACKEND_API_URL` — Server-side backend URL used by the `/api/v1/[...path]` proxy (defaults to `NEXT_PUBLIC_API_URL` if omitted).
+
+- **Admin CLI scripts (`backend/`):**
+
+```powershell
+# Generate an Argon2id password hash for BOOTSTRAP_ADMIN_PASSWORD_HASH
+.\.venv\Scripts\python.exe -m app.scripts.hash_password
+
+# Create an admin (or team) account locally
+.\.venv\Scripts\python.exe -m app.scripts.create_admin --email dev@bawaalmedia.com --name "Admin" --role admin
+
+# Reset an existing user's password and revoke all active sessions
+.\.venv\Scripts\python.exe -m app.scripts.reset_password --email dev@bawaalmedia.com
 ```
 
 ---
