@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
@@ -9,12 +10,31 @@ import {
   type ServiceItem,
   type VisualMode,
 } from "@/data/site-content";
+import { BlurRevealText } from "./BlurRevealText";
 import { MagneticButton } from "./MagneticButton";
 
 interface WhatWeDoSectionProps {
   mode: VisualMode;
   onExploreCta?: () => void;
 }
+
+/**
+ * Swap or add any service artwork path here in one line.
+ * Services without a raster path automatically render their matching pop-art SVG panel.
+ */
+const SERVICE_IMAGES: Partial<Record<ServiceItem["id"], string>> = {
+  "strategy-planning": "/images/services/strategy-planning.jpg",
+  "social-media-management": "/images/services/social-media-management.jpg",
+  "content-creation": "/images/services/content-creation.jpg",
+  "design-branding": "/images/services/design-branding.jpg",
+  "video-production": "/images/services/video-production.jpg",
+  "website-design-development": "/images/services/website-design-development.jpg",
+  "performance-marketing": "/images/services/performance-marketing.jpg",
+  "digital-growth-analytics": "/images/services/digital-growth-analytics.jpg",
+};
+
+const DECK_TILTS = [0, -2.2, 2.4, -2.8, 2.0, -2.5, 2.6, -1.8] as const;
+const CHIP_DOTS = ["#FF3B1D", "#FF2A85", "#0057FF", "#FFD100"] as const;
 
 function getAccentBadgeClass(accent: ServiceItem["accent"]): string {
   switch (accent) {
@@ -27,7 +47,8 @@ function getAccentBadgeClass(accent: ServiceItem["accent"]): string {
   }
 }
 
-function getAccentTopBar(accent: ServiceItem["accent"]): string {
+function getAccentShadowColor(accent: ServiceItem["accent"], index: number): string {
+  if (index === 2) return "#FFD100";
   switch (accent) {
     case "vermilion":
       return "#FF3B1D";
@@ -38,174 +59,339 @@ function getAccentTopBar(accent: ServiceItem["accent"]): string {
   }
 }
 
-function ServiceCard({
+function PopArtFallbackArtwork({ id }: { id: ServiceItem["id"] }) {
+  if (id === "strategy-planning") {
+    return (
+      <svg
+        viewBox="0 0 640 420"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+        aria-hidden="true"
+      >
+        <rect width="640" height="420" fill="#FFD100" />
+        <polygon points="360,0 640,0 640,420 220,420" fill="#0057FF" />
+        <circle cx="470" cy="210" r="96" fill="#F4F1EA" stroke="#0B0B0D" strokeWidth="6" />
+        <circle cx="470" cy="210" r="62" fill="#FF3B1D" stroke="#0B0B0D" strokeWidth="5" />
+        <circle cx="470" cy="210" r="28" fill="#FFD100" stroke="#0B0B0D" strokeWidth="5" />
+        <line x1="566" y1="112" x2="478" y2="202" stroke="#0B0B0D" strokeWidth="7" strokeLinecap="round" />
+        <polygon points="566,112 544,106 560,130" fill="#FFD100" stroke="#0B0B0D" strokeWidth="4" />
+        <path
+          d="M 70 320 C 140 190, 220 290, 310 175 C 350 128, 385 135, 420 160"
+          fill="none"
+          stroke="#0B0B0D"
+          strokeWidth="6"
+          strokeDasharray="12 10"
+          strokeLinecap="round"
+        />
+        <g transform="translate(150,180) rotate(-8)">
+          <circle cx="0" cy="-34" r="26" fill="#FF2A85" stroke="#0B0B0D" strokeWidth="5" />
+          <path d="M-28 54 L-16 -10 L16 -10 L28 54 Z" fill="#F4F1EA" stroke="#0B0B0D" strokeWidth="5" strokeLinejoin="round" />
+          <rect x="-36" y="54" width="72" height="16" rx="5" fill="#0B0B0D" />
+        </g>
+        <path d="M270 84 L280 110 L306 120 L280 130 L270 156 L260 130 L234 120 L260 110 Z" fill="#FFFFFF" stroke="#0B0B0D" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (id === "social-media-management") {
+    return (
+      <svg
+        viewBox="0 0 640 420"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+        aria-hidden="true"
+      >
+        <rect width="640" height="420" fill="#0057FF" />
+        <polygon points="340,0 640,0 640,420 200,420" fill="#FF2A85" />
+        <g transform="translate(320,210) rotate(-6)">
+          <rect x="-74" y="-128" width="148" height="256" rx="24" fill="#F4F1EA" stroke="#0B0B0D" strokeWidth="6" />
+          <rect x="-58" y="-102" width="116" height="186" rx="12" fill="#FFD100" stroke="#0B0B0D" strokeWidth="4" />
+          <rect x="-28" y="-116" width="56" height="8" rx="4" fill="#0B0B0D" />
+          <polygon points="-16,-34 -16,22 32,-6" fill="#FF3B1D" stroke="#0B0B0D" strokeWidth="4" strokeLinejoin="round" />
+          <rect x="-40" y="48" width="80" height="11" rx="5" fill="#0B0B0D" />
+          <rect x="-40" y="66" width="54" height="9" rx="4" fill="#0B0B0D" opacity="0.55" />
+        </g>
+        <g transform="translate(160,140) rotate(-10)">
+          <rect x="-50" y="-36" width="100" height="72" rx="18" fill="#FF3B1D" stroke="#0B0B0D" strokeWidth="5" />
+          <path d="M0 18 C-22 2, -26 -14, -12 -22 C-4 -26, 0 -14, 0 -14 C0 -14, 4 -26, 12 -22 C26 -14, 22 2, 0 18 Z" fill="#FFFFFF" stroke="#0B0B0D" strokeWidth="3.5" />
+        </g>
+        <g transform="translate(485,135) rotate(8)">
+          <rect x="-54" y="-34" width="108" height="68" rx="18" fill="#FFFFFF" stroke="#0B0B0D" strokeWidth="5" />
+          <circle cx="-22" cy="0" r="8" fill="#0B0B0D" />
+          <circle cx="0" cy="0" r="8" fill="#0B0B0D" />
+          <circle cx="22" cy="0" r="8" fill="#0B0B0D" />
+        </g>
+        <path d="M480 270 L490 296 L516 306 L490 316 L480 342 L470 316 L444 306 L470 296 Z" fill="#FFD100" stroke="#0B0B0D" strokeWidth="4" />
+        <path d="M160 285 L168 304 L187 312 L168 320 L160 339 L152 320 L133 312 L152 304 Z" fill="#FFFFFF" stroke="#0B0B0D" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 640 420"
+      preserveAspectRatio="xMidYMid slice"
+      className="h-full w-full"
+      aria-hidden="true"
+    >
+      <rect width="640" height="420" fill="#0057FF" />
+      <polygon points="360,0 640,0 640,420 190,420" fill="#FFD100" />
+      <g transform="translate(270,225) rotate(-7)">
+        <rect x="-108" y="-46" width="216" height="134" rx="14" fill="#141418" stroke="#0B0B0D" strokeWidth="6" />
+        <g transform="translate(-108,-46) rotate(-14)">
+          <rect x="0" y="-40" width="216" height="40" rx="6" fill="#F4F1EA" stroke="#0B0B0D" strokeWidth="6" />
+          <polygon points="22,-40 52,-40 34,0 4,0" fill="#0B0B0D" />
+          <polygon points="80,-40 110,-40 92,0 62,0" fill="#0B0B0D" />
+          <polygon points="138,-40 168,-40 150,0 120,0" fill="#0B0B0D" />
+        </g>
+        <polygon points="-26,-10 -26,56 38,23" fill="#FF3B1D" stroke="#F4F1EA" strokeWidth="4" strokeLinejoin="round" />
+      </g>
+      <g transform="translate(485,210) rotate(12)">
+        <rect x="-60" y="-122" width="120" height="244" rx="10" fill="#0B0B0D" />
+        <rect x="-40" y="-96" width="80" height="54" rx="4" fill="#FF2A85" />
+        <rect x="-40" y="-26" width="80" height="54" rx="4" fill="#F4F1EA" />
+        <rect x="-40" y="44" width="80" height="54" rx="4" fill="#FF3B1D" />
+      </g>
+      <path d="M130 92 L140 118 L166 128 L140 138 L130 164 L120 138 L94 128 L120 118 Z" fill="#FFFFFF" stroke="#0B0B0D" strokeWidth="4" />
+    </svg>
+  );
+}
+
+function SplitCardContent({
   service,
+  index,
   isBawaal,
-  focusable = false,
-  onFocusCard,
+  onClick,
+  tall = false,
 }: {
   service: ServiceItem;
+  index: number;
   isBawaal: boolean;
-  focusable?: boolean;
-  onFocusCard?: () => void;
+  onClick?: () => void;
+  tall?: boolean;
 }) {
+  const imageSrc = SERVICE_IMAGES[service.id];
+  const shadowColor = getAccentShadowColor(service.accent, index);
+
   return (
     <article
-      tabIndex={focusable ? 0 : undefined}
-      onFocus={onFocusCard}
-      aria-label={`${service.number}. ${service.title}`}
-      className={`poster-shadow relative flex h-full flex-col border-2 p-5 outline-none transition-shadow focus-visible:ring-4 focus-visible:ring-[#FF3B1D] sm:p-6 ${
+      onClick={onClick}
+      className={`group relative grid h-full w-full grid-cols-1 grid-rows-[175px_1fr] overflow-hidden rounded-2xl border-[3px] transition-transform active:scale-[0.99] sm:grid-rows-[200px_1fr] md:grid-cols-12 md:grid-rows-1 md:rounded-3xl ${
+        tall ? "h-full" : ""
+      } ${
         isBawaal
           ? "border-[#F4F1EA] bg-[#1C1C21] text-[#F4F1EA]"
-          : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D]"
-      }`}
+          : "border-[#0B0B0D] bg-[#FFFFFF] text-[#0B0B0D]"
+      } ${onClick ? "cursor-pointer" : ""}`}
+      style={{
+        boxShadow: `6px 6px 0px 0px ${shadowColor}`,
+      }}
     >
-      {/* Top small accent bar */}
+      {/* Left Content Panel (Bottom on mobile, Left on desktop) */}
       <div
-        className="absolute inset-x-0 top-0 h-1.5"
-        style={{ backgroundColor: getAccentTopBar(service.accent) }}
-        aria-hidden="true"
-      />
+        className={`order-2 flex min-h-0 flex-col justify-between overflow-hidden p-4 sm:p-5 md:order-1 md:col-span-7 md:border-r-[3px] lg:p-8 ${
+          isBawaal ? "border-[#F4F1EA]/25" : "border-[#0B0B0D]"
+        }`}
+      >
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <span
+              className={`font-mono-label inline-flex items-center rounded-full border-2 border-[#0B0B0D] px-2.5 py-0.5 text-[11px] font-black tracking-widest md:px-3 md:text-xs ${getAccentBadgeClass(
+                service.accent
+              )}`}
+            >
+              {service.number}
+            </span>
 
-      {/* Uniform top block height on desktop so "Includes" starts at the exact same Y across all 8 cards */}
-      <div className="flex flex-col justify-start lg:h-[212px] lg:shrink-0">
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <span
-            className={`font-mono-label inline-flex items-center border-2 border-[#0B0B0D] px-2.5 py-0.5 text-xs font-black tracking-widest ${getAccentBadgeClass(
-              service.accent
-            )}`}
-          >
-            {service.number}
-          </span>
-          <span
-            className={`font-mono-label text-xs font-bold uppercase tracking-widest ${
+            <span
+              aria-hidden="true"
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:rotate-12 group-active:scale-95 md:h-9 md:w-9 lg:h-10 lg:w-10 ${
+                isBawaal
+                  ? "border-[#F4F1EA] bg-[#141418] text-[#FFD100] group-hover:bg-[#FFD100] group-hover:text-[#0B0B0D]"
+                  : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D] group-hover:bg-[#FFD100]"
+              }`}
+            >
+              <ArrowUpRight className="h-4 w-4 stroke-[2.5] lg:h-5 lg:w-5" />
+            </span>
+          </div>
+
+          <h3 className="font-display mt-2 text-2xl uppercase leading-[0.94] tracking-tight sm:text-3xl md:mt-3 md:text-4xl lg:mt-4 lg:text-[clamp(2.25rem,3.6vw,3.35rem)]">
+            {service.title}
+          </h3>
+
+          <p
+            className={`mt-1.5 max-w-xl text-xs font-medium leading-snug sm:text-sm md:mt-2 md:text-base lg:mt-2.5 lg:text-lg ${
               isBawaal ? "text-[#C9C5BC]" : "text-[#27272A]"
             }`}
           >
-            ONE ROOF
-          </span>
+            {service.hook}
+          </p>
         </div>
 
-        <h3 className="font-display mt-3.5 text-2xl uppercase leading-tight tracking-wide sm:text-[1.75rem]">
-          {service.title}
-        </h3>
-
-        <p
-          className={`mt-2 text-sm font-bold leading-snug sm:text-base ${
-            isBawaal ? "text-[#FFD100]" : "text-[#0B0B0D]"
-          }`}
-        >
-          {service.hook}
-        </p>
+        <div className="mt-3 border-t-2 border-current/10 pt-2.5 md:mt-4 md:pt-3 lg:mt-5 lg:pt-4">
+          <p
+            className={`font-mono-label mb-1.5 text-[10px] font-bold uppercase tracking-widest md:mb-2 md:text-[11px] ${
+              isBawaal ? "text-[#C9C5BC]" : "text-[#52525B]"
+            }`}
+          >
+            Includes
+          </p>
+          <ul aria-label={`${service.title} includes`} className="flex flex-wrap gap-1.5 md:gap-2">
+            {service.includes.map((item, chipIdx) => (
+              <li key={item}>
+                <span
+                  className={`font-mono-label poster-shadow-sm inline-flex cursor-default items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:-rotate-2 active:scale-95 active:bg-[#FFD100] active:text-[#0B0B0D] md:gap-1.5 md:px-3 md:py-1 md:text-xs ${
+                    isBawaal
+                      ? "border-[#F4F1EA] bg-[#141418] text-[#F4F1EA] hover:bg-[#FFD100] hover:text-[#0B0B0D]"
+                      : "border-[#0B0B0D] bg-[#FFFFFF] text-[#0B0B0D] hover:bg-[#FFD100]"
+                  }`}
+                >
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full border border-[#0B0B0D]/40 md:h-2 md:w-2"
+                    style={{
+                      backgroundColor: CHIP_DOTS[chipIdx % CHIP_DOTS.length],
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      <div className="mt-4 border-t-2 border-current/15 pt-4">
-        <p
-          data-includes-label="true"
-          className={`font-mono-label mb-2.5 text-xs font-bold uppercase tracking-widest ${
-            isBawaal ? "text-[#C9C5BC]" : "text-[#27272A]"
-          }`}
-        >
-          Includes
-        </p>
-        <ul className="flex flex-wrap gap-1.5">
-          {service.includes.map((item) => (
-            <li
-              key={item}
-              className={`font-mono-label border px-2.5 py-1 text-xs font-medium ${
-                isBawaal
-                  ? "border-[#F4F1EA]/25 bg-[#141418] text-[#F4F1EA]"
-                  : "border-[#0B0B0D]/30 bg-[#FFFFFF] text-[#0B0B0D]"
-              }`}
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
+      {/* Right Photo Panel (Top on mobile, Right on desktop) */}
+      <div className="relative order-1 min-h-0 overflow-hidden border-b-[3px] border-[#0B0B0D] md:order-2 md:col-span-5 md:min-h-full md:border-b-0">
+        {imageSrc ? (
+          <Image
+            src={imageSrc}
+            alt={`${service.title} illustration`}
+            fill
+            sizes="(max-width: 768px) 100vw, 42vw"
+            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105">
+            <PopArtFallbackArtwork id={service.id} />
+          </div>
+        )}
       </div>
     </article>
   );
 }
 
 export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
-  const desktopStageRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const deckWrapperRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
   const isBawaal = mode === "bawaal";
+  const services = WHAT_WE_DO_CONTENT.services;
+  const total = services.length;
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-
     gsap.registerPlugin(ScrollTrigger);
 
-    const mm = gsap.matchMedia();
+    const wrapper = deckWrapperRef.current;
+    if (!wrapper) return;
 
-    mm.add("(min-width: 1024px)", () => {
-      const stage = desktopStageRef.current;
-      const track = trackRef.current;
-      if (!stage || !track) return;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-      const getDistance = () =>
-        Math.max(0, track.scrollWidth - stage.clientWidth);
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>("[data-deck-card]", wrapper);
+      if (cards.length < 2) return;
 
-      const tween = gsap.to(track, {
-        x: () => -getDistance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: stage,
-          pin: true,
-          scrub: 0.5,
-          start: "top 64px",
-          invalidateOnRefresh: true,
-          end: () => `+=${Math.max(900, getDistance())}`,
-          onUpdate: (self) => {
-            const idx = Math.min(
-              WHAT_WE_DO_CONTENT.services.length - 1,
-              Math.floor(self.progress * WHAT_WE_DO_CONTENT.services.length)
-            );
-            setActiveIndex(idx);
-          },
+      const isMobile = () => window.innerWidth < 768;
+
+      // Apply clean fanned stack transforms for continuous active position `pos` (0..total-1)
+      const renderDeck = (pos: number) => {
+        const currentIdx = Math.min(total - 1, Math.max(0, Math.round(pos)));
+        setActiveIndex((prev) => (prev === currentIdx ? prev : currentIdx));
+        const tiltFactor = isMobile() ? 0.42 : 0.65;
+
+        cards.forEach((card, i) => {
+          const offset = i - pos;
+          if (offset < -0.02) {
+            // Card scrolled past -> falls cleanly down with 100% solid crispness (no blur/fade ghosting)
+            const dropProgress = Math.min(1, Math.abs(offset));
+            gsap.set(card, {
+              yPercent: dropProgress * 125,
+              xPercent: dropProgress * (i % 2 === 0 ? -3 : 3),
+              rotate: dropProgress * (i % 2 === 0 ? -7 : 7) * (isMobile() ? 0.7 : 1),
+              scale: 1 - dropProgress * 0.03,
+              opacity: dropProgress >= 0.99 ? 0 : 1,
+              zIndex: total + 10 - i,
+              pointerEvents: "none",
+            });
+          } else {
+            // Active card sits straight & crisp; max 3 upcoming cards peek solidly behind it
+            const depth = Math.min(offset, 3);
+            const tiltBase = DECK_TILTS[i % DECK_TILTS.length] ?? 0;
+            const visibleWeight = Math.min(1, depth);
+            gsap.set(card, {
+              yPercent: -depth * (isMobile() ? 1.8 : 2.2),
+              xPercent: 0,
+              rotate: tiltBase * visibleWeight * tiltFactor,
+              scale: 1 - depth * (isMobile() ? 0.028 : 0.03),
+              opacity: offset > 3.2 ? 0 : 1,
+              zIndex: total - i,
+              pointerEvents: offset < 0.35 ? "auto" : "none",
+            });
+          }
+        });
+      };
+
+      // Initialize stacked deck immediately at card 01
+      renderDeck(0);
+
+      if (reduced) return;
+
+      const st = ScrollTrigger.create({
+        trigger: wrapper,
+        start: "top top",
+        end: () =>
+          `+=${(total - 1) * (isMobile() ? Math.max(300, window.innerHeight * 0.45) : Math.max(460, window.innerHeight * 0.62))}`,
+        pin: true,
+        scrub: 0.55,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          renderDeck(self.progress * (total - 1));
         },
       });
 
-      return () => {
-        tween.kill();
-      };
-    });
+      triggerRef.current = st;
+    }, wrapper);
 
     return () => {
-      mm.revert();
+      ctx.revert();
+      triggerRef.current = null;
     };
-  }, [reducedMotion, mode]);
+  }, [mode, total]);
 
-  const scrollToService = useCallback((index: number) => {
-    const stage = desktopStageRef.current;
-    if (!stage) return;
-    const triggers = ScrollTrigger.getAll();
-    const st = triggers.find((t) => t.trigger === stage);
-    if (!st) return;
-
-    const fraction = index / Math.max(1, WHAT_WE_DO_CONTENT.services.length - 1);
-    const targetY = st.start + fraction * (st.end - st.start);
-    window.scrollTo({ top: targetY, behavior: "smooth" });
-  }, []);
+  const jumpToCard = useCallback(
+    (index: number) => {
+      const st = triggerRef.current;
+      if (!st) {
+        setActiveIndex(index);
+        return;
+      }
+      const fraction = index / Math.max(1, total - 1);
+      const targetY = st.start + fraction * (st.end - st.start);
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    },
+    [total]
+  );
 
   return (
     <section
       id="what-we-do"
       aria-labelledby="what-we-do-heading"
-      className="relative w-full max-w-full overflow-x-clip"
+      className={`relative w-full max-w-full overflow-x-clip transition-colors duration-300 ${
+        isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#F4F1EA] text-[#0B0B0D]"
+      }`}
     >
       {/* Marigold Section-Break Header Band */}
       <div
@@ -225,7 +411,7 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
               id="what-we-do-heading"
               className="font-display mt-4 text-4xl uppercase leading-[0.94] tracking-tight sm:text-5xl lg:text-6xl"
             >
-              {WHAT_WE_DO_CONTENT.heading}
+              <BlurRevealText text={WHAT_WE_DO_CONTENT.heading} staggerMs={50} />
             </h2>
           </div>
 
@@ -238,150 +424,96 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
               }`}
             >
               <p className="text-base font-semibold leading-relaxed">
-                {WHAT_WE_DO_CONTENT.intro}
+                <BlurRevealText
+                  text={WHAT_WE_DO_CONTENT.intro}
+                  staggerMs={20}
+                  delayMs={120}
+                  blurPx={7}
+                  durationMs={480}
+                />
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Cream Services Stage */}
+      {/* Unified Responsive Pinned Deck Stage (Mobile + Tablet + Desktop) */}
       <div
-        className={`transition-colors duration-300 ${
-          isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#F4F1EA] text-[#0B0B0D]"
+        ref={deckWrapperRef}
+        className={`relative flex h-[100svh] flex-col justify-between overflow-hidden pb-4 pt-[66px] transition-colors duration-300 md:pb-6 md:pt-[72px] ${
+          isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#EFEAF4] text-[#0B0B0D]"
         }`}
       >
-        {/* Mobile & Tablet (< lg): Clean Vertical List of 8 Services */}
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:hidden">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {WHAT_WE_DO_CONTENT.services.map((service) => (
-              <ServiceCard
-                key={service.number}
-                service={service}
-                isBawaal={isBawaal}
-              />
-            ))}
+        <div
+          className="halftone-dots pointer-events-none absolute inset-0 opacity-35"
+          aria-hidden="true"
+        />
+
+        {/* Always-Visible Deck Index & Jump Pills */}
+        <div className="relative z-30 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-2 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 lg:gap-2">
+            <span className="font-mono-label mr-1 hidden text-xs font-extrabold uppercase tracking-[0.16em] sm:inline">
+              03 // DECK
+            </span>
+            {services.map((s, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => jumpToCard(idx)}
+                  aria-label={`Jump to service ${s.number}: ${s.title}`}
+                  className={`font-mono-label cursor-pointer rounded-full border-2 px-2 py-0.5 text-[10px] font-extrabold transition-all sm:px-3 sm:text-xs ${
+                    isActive
+                      ? "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D] shadow-[2px_2px_0px_0px_#0B0B0D]"
+                      : isBawaal
+                        ? "border-[#F4F1EA]/30 bg-[#1C1C21] text-[#E5E1D8] hover:border-[#FFD100]"
+                        : "border-[#0B0B0D]/40 bg-[#FFFFFF] text-[#0B0B0D] hover:border-[#0B0B0D]"
+                  }`}
+                >
+                  {s.number}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="mt-8 flex justify-start">
-            <MagneticButton
-              onClick={onExploreCta}
-              href={onExploreCta ? undefined : "#contact"}
-              className="font-mono-label poster-shadow inline-flex items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D] sm:text-sm"
-            >
-              <span>{WHAT_WE_DO_CONTENT.ctaLabel}</span>
-              <ArrowUpRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            </MagneticButton>
+          <span className="font-mono-label shrink-0 rounded-full border-2 border-[#0B0B0D] bg-[#FFD100] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#0B0B0D] sm:px-3 sm:text-xs">
+            {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          </span>
+        </div>
+
+        {/* Fanned Stacked Deck (auto-scales smoothly across mobile, tablet & desktop) */}
+        <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl items-center justify-center px-4 py-2 sm:px-6 lg:px-8">
+          <div className="relative h-[clamp(440px,67svh,520px)] w-full md:h-[clamp(300px,58svh,420px)]">
+            {services.map((service, index) => (
+              <div
+                key={service.id}
+                data-deck-card
+                className="absolute inset-0 origin-bottom will-change-transform"
+              >
+                <SplitCardContent
+                  service={service}
+                  index={index}
+                  isBawaal={isBawaal}
+                  onClick={onExploreCta}
+                  tall
+                />
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Desktop (>= lg): Vertically Centered Pinned Horizontal Scroll Track */}
-        {!reducedMotion ? (
-          <div
-            ref={desktopStageRef}
-            className="hidden lg:flex lg:min-h-[calc(100vh-64px)] lg:flex-col lg:justify-center lg:overflow-hidden lg:py-8"
+        {/* Bottom Always-Visible Centered CTA */}
+        <div className="relative z-30 mx-auto flex w-full max-w-6xl shrink-0 justify-center px-4 pb-2 pt-4 sm:px-6 md:pb-3 md:pt-5 lg:px-8">
+          <MagneticButton
+            onClick={onExploreCta}
+            href={onExploreCta ? undefined : "#contact"}
+            className="font-mono-label poster-shadow inline-flex items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B1D] sm:px-6 sm:text-sm"
           >
-            {/* Small Visible Heading + Progress & Quick-Jump Bar */}
-            <div className="mx-auto mb-5 flex w-full max-w-7xl items-center justify-between gap-4 px-8">
-              <div className="flex items-center gap-4">
-                <p className="font-display text-2xl uppercase tracking-wide">
-                  {WHAT_WE_DO_CONTENT.smallHeading}
-                </p>
-                <div className="flex items-center gap-1.5">
-                  {WHAT_WE_DO_CONTENT.services.map((srv, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    return (
-                      <button
-                        key={srv.number}
-                        type="button"
-                        onClick={() => scrollToService(idx)}
-                        aria-label={`Jump to service ${srv.number}: ${srv.title}`}
-                        className={`font-mono-label border-2 px-2.5 py-1 text-xs font-bold transition-all ${
-                          isCurrent
-                            ? "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
-                            : isBawaal
-                              ? "border-[#F4F1EA]/25 bg-[#1C1C21] text-[#F4F1EA] hover:border-[#FF3B1D]"
-                              : "border-[#0B0B0D]/25 bg-[#F4F1EA] text-[#0B0B0D] hover:border-[#0B0B0D]"
-                        }`}
-                      >
-                        {srv.number}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <span className="font-mono-label text-xs font-extrabold uppercase tracking-widest">
-                0{activeIndex + 1} / 0{WHAT_WE_DO_CONTENT.services.length}
-              </span>
-            </div>
-
-            {/* Horizontal Cards Track */}
-            <div className="w-full overflow-hidden">
-              <div
-                ref={trackRef}
-                data-services-track="true"
-                className="flex w-max items-stretch gap-6 px-8 xl:px-16"
-              >
-                {WHAT_WE_DO_CONTENT.services.map((service, idx) => (
-                  <div
-                    key={service.number}
-                    className="h-[440px] w-[360px] shrink-0"
-                  >
-                    <ServiceCard
-                      service={service}
-                      isBawaal={isBawaal}
-                      focusable
-                      onFocusCard={() => scrollToService(idx)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Reachable CTA Right Inside the Desktop Stage */}
-            <div className="mx-auto mt-7 flex w-full max-w-7xl justify-center px-8">
-              <MagneticButton
-                onClick={onExploreCta}
-                href={onExploreCta ? undefined : "#contact"}
-                className="font-mono-label poster-shadow inline-flex items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3.5 text-sm font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D]"
-              >
-                <span>{WHAT_WE_DO_CONTENT.ctaLabel}</span>
-                <ArrowUpRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              </MagneticButton>
-            </div>
-          </div>
-        ) : (
-          /* Reduced-Motion Fallback: Clean Vertical List on Desktop */
-          <div
-            data-reduced-vertical-list="true"
-            className="mx-auto hidden max-w-4xl px-8 py-14 lg:block"
-          >
-            <p className="font-display mb-6 text-2xl uppercase tracking-wide">
-              {WHAT_WE_DO_CONTENT.smallHeading}
-            </p>
-            <div className="flex flex-col gap-5">
-              {WHAT_WE_DO_CONTENT.services.map((service) => (
-                <ServiceCard
-                  key={service.number}
-                  service={service}
-                  isBawaal={isBawaal}
-                  focusable
-                />
-              ))}
-            </div>
-            <div className="mt-8 flex justify-start">
-              <MagneticButton
-                onClick={onExploreCta}
-                href={onExploreCta ? undefined : "#contact"}
-                className="font-mono-label poster-shadow inline-flex items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3.5 text-sm font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D]"
-              >
-                <span>{WHAT_WE_DO_CONTENT.ctaLabel}</span>
-                <ArrowUpRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-              </MagneticButton>
-            </div>
-          </div>
-        )}
+            <span>{WHAT_WE_DO_CONTENT.ctaLabel}</span>
+            <ArrowUpRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+          </MagneticButton>
+        </div>
       </div>
     </section>
   );

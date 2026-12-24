@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { FINAL_CTA_CONTENT, type VisualMode } from "@/data/site-content";
+import { BlurRevealText } from "./BlurRevealText";
 import { MagneticButton } from "./MagneticButton";
 
 interface FinalCtaSectionProps {
@@ -78,9 +79,15 @@ export function FinalCtaSection({
             id="final-cta-heading"
             className="font-display mt-6 text-4xl uppercase leading-[0.94] tracking-tight sm:text-6xl lg:text-7xl"
           >
-            <span className="block">{FINAL_CTA_CONTENT.headingLine1}</span>
+            <span className="block">
+              <BlurRevealText text={FINAL_CTA_CONTENT.headingLine1} staggerMs={50} />
+            </span>
             <span className="mt-2 inline-block border-2 border-[#0B0B0D] bg-[#FFD100] px-3 py-1 text-[#0B0B0D]">
-              {FINAL_CTA_CONTENT.headingLine2}
+              <BlurRevealText
+                text={FINAL_CTA_CONTENT.headingLine2}
+                staggerMs={45}
+                delayMs={180}
+              />
             </span>
           </h2>
 
@@ -89,7 +96,13 @@ export function FinalCtaSection({
               isBawaal ? "text-[#E5E1D8]" : "text-[#0B0B0D]"
             }`}
           >
-            {FINAL_CTA_CONTENT.body}
+            <BlurRevealText
+              text={FINAL_CTA_CONTENT.body}
+              staggerMs={20}
+              delayMs={140}
+              blurPx={7}
+              durationMs={480}
+            />
           </p>
 
           <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center">
