@@ -41,10 +41,10 @@ export function SiteHeader({
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full max-w-full overflow-x-clip border-b-2 transition-colors duration-300 ${
+        className={`fixed inset-x-0 top-0 z-40 w-full max-w-full overflow-x-clip border-b-2 transition-colors duration-300 ${
           isBawaal
-            ? "border-[#F4F1EA]/20 bg-[#0B0B0D]/95 text-[#F4F1EA] backdrop-blur-md"
-            : "border-[#0B0B0D] bg-[#FFD100]/95 text-[#0B0B0D] backdrop-blur-md"
+            ? "border-[#F4F1EA]/20 bg-[#0B0B0D] text-[#F4F1EA]"
+            : "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">

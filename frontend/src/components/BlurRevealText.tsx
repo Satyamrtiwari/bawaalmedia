@@ -29,6 +29,7 @@ export function BlurRevealText({
 }: BlurRevealTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
+  const [useBlur, setUseBlur] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -37,6 +38,11 @@ export function BlurRevealText({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisible(true);
       return;
+    }
+
+    // Skip expensive per-word CSS blur filters on mobile GPUs for buttery 60fps scrolling
+    if (window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches) {
+      setUseBlur(false);
     }
 
     const observer = new IntersectionObserver(
@@ -62,14 +68,14 @@ export function BlurRevealText({
           key={`${word}-${idx}`}
           style={{
             display: "inline-block",
-            filter: visible ? "blur(0px)" : `blur(${blurPx}px)`,
+            filter: useBlur ? (visible ? "blur(0px)" : `blur(${blurPx}px)`) : "none",
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0px)" : "translateY(10px)",
-            transitionProperty: "filter, opacity, transform",
+            transitionProperty: useBlur ? "filter, opacity, transform" : "opacity, transform",
             transitionDuration: `${durationMs}ms`,
             transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
             transitionDelay: visible ? `${delayMs + idx * staggerMs}ms` : "0ms",
-            willChange: visible ? "auto" : "filter, opacity, transform",
+            willChange: visible ? "auto" : useBlur ? "filter, opacity, transform" : "opacity, transform",
           }}
         >
           {word}

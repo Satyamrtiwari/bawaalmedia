@@ -176,7 +176,7 @@ function SplitCardContent({
   return (
     <article
       onClick={onClick}
-      className={`group relative grid h-full w-full grid-cols-1 grid-rows-[175px_1fr] overflow-hidden rounded-2xl border-[3px] transition-transform active:scale-[0.99] sm:grid-rows-[200px_1fr] md:grid-cols-12 md:grid-rows-1 md:rounded-3xl ${
+      className={`group relative grid h-full w-full grid-cols-1 grid-rows-[160px_1fr] overflow-hidden rounded-2xl border-[3px] transition-transform active:scale-[0.99] sm:grid-rows-[190px_1fr] md:grid-cols-12 md:grid-rows-1 md:rounded-3xl ${
         tall ? "h-full" : ""
       } ${
         isBawaal
@@ -189,14 +189,14 @@ function SplitCardContent({
     >
       {/* Left Content Panel (Bottom on mobile, Left on desktop) */}
       <div
-        className={`order-2 flex min-h-0 flex-col justify-between overflow-hidden p-4 sm:p-5 md:order-1 md:col-span-7 md:border-r-[3px] lg:p-8 ${
+        className={`order-2 flex min-h-0 flex-col justify-start gap-2.5 p-3.5 sm:p-5 md:order-1 md:col-span-7 md:justify-between md:gap-0 md:border-r-[3px] lg:p-8 ${
           isBawaal ? "border-[#F4F1EA]/25" : "border-[#0B0B0D]"
         }`}
       >
         <div>
           <div className="flex items-start justify-between gap-2">
             <span
-              className={`font-mono-label inline-flex items-center rounded-full border-2 border-[#0B0B0D] px-2.5 py-0.5 text-[11px] font-black tracking-widest md:px-3 md:text-xs ${getAccentBadgeClass(
+              className={`font-mono-label inline-flex items-center rounded-full border-2 border-[#0B0B0D] px-2.5 py-0.5 text-[10px] font-black tracking-widest md:px-3 md:text-xs ${getAccentBadgeClass(
                 service.accent
               )}`}
             >
@@ -205,22 +205,22 @@ function SplitCardContent({
 
             <span
               aria-hidden="true"
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:rotate-12 group-active:scale-95 md:h-9 md:w-9 lg:h-10 lg:w-10 ${
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:rotate-12 group-active:scale-95 md:h-9 md:w-9 lg:h-10 lg:w-10 ${
                 isBawaal
                   ? "border-[#F4F1EA] bg-[#141418] text-[#FFD100] group-hover:bg-[#FFD100] group-hover:text-[#0B0B0D]"
                   : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D] group-hover:bg-[#FFD100]"
               }`}
             >
-              <ArrowUpRight className="h-4 w-4 stroke-[2.5] lg:h-5 lg:w-5" />
+              <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5] md:h-4 md:w-4 lg:h-5 lg:w-5" />
             </span>
           </div>
 
-          <h3 className="font-display mt-2 text-2xl uppercase leading-[0.94] tracking-tight sm:text-3xl md:mt-3 md:text-4xl lg:mt-4 lg:text-[clamp(2.25rem,3.6vw,3.35rem)]">
+          <h3 className="font-display mt-1.5 text-[1.45rem] uppercase leading-[0.94] tracking-tight sm:mt-2 sm:text-3xl md:mt-3 md:text-4xl lg:mt-4 lg:text-[clamp(2.25rem,3.6vw,3.35rem)]">
             {service.title}
           </h3>
 
           <p
-            className={`mt-1.5 max-w-xl text-xs font-medium leading-snug sm:text-sm md:mt-2 md:text-base lg:mt-2.5 lg:text-lg ${
+            className={`mt-1 max-w-xl text-xs font-medium leading-snug sm:mt-1.5 sm:text-sm md:mt-2 md:text-base lg:mt-2.5 lg:text-lg ${
               isBawaal ? "text-[#C9C5BC]" : "text-[#27272A]"
             }`}
           >
@@ -228,19 +228,19 @@ function SplitCardContent({
           </p>
         </div>
 
-        <div className="mt-3 border-t-2 border-current/10 pt-2.5 md:mt-4 md:pt-3 lg:mt-5 lg:pt-4">
+        <div className="mt-2 border-t-2 border-current/10 pt-2 md:mt-4 md:pt-3 lg:mt-5 lg:pt-4">
           <p
-            className={`font-mono-label mb-1.5 text-[10px] font-bold uppercase tracking-widest md:mb-2 md:text-[11px] ${
+            className={`font-mono-label mb-1.5 text-[9.5px] font-bold uppercase tracking-widest md:mb-2 md:text-[11px] ${
               isBawaal ? "text-[#C9C5BC]" : "text-[#52525B]"
             }`}
           >
             Includes
           </p>
-          <ul aria-label={`${service.title} includes`} className="flex flex-wrap gap-1.5 md:gap-2">
+          <ul aria-label={`${service.title} includes`} className="flex flex-wrap gap-1 sm:gap-1.5 md:gap-2">
             {service.includes.map((item, chipIdx) => (
               <li key={item}>
                 <span
-                  className={`font-mono-label poster-shadow-sm inline-flex cursor-default items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:-rotate-2 active:scale-95 active:bg-[#FFD100] active:text-[#0B0B0D] md:gap-1.5 md:px-3 md:py-1 md:text-xs ${
+                  className={`font-mono-label poster-shadow-sm inline-flex cursor-default items-center gap-1 rounded-full border-[1.5px] px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide transition-all duration-200 hover:-translate-y-1 hover:scale-105 hover:-rotate-2 active:scale-95 active:bg-[#FFD100] active:text-[#0B0B0D] sm:border-2 sm:px-2.5 sm:text-[10px] md:gap-1.5 md:px-3 md:py-1 md:text-xs md:tracking-wider ${
                     isBawaal
                       ? "border-[#F4F1EA] bg-[#141418] text-[#F4F1EA] hover:bg-[#FFD100] hover:text-[#0B0B0D]"
                       : "border-[#0B0B0D] bg-[#FFFFFF] text-[#0B0B0D] hover:bg-[#FFD100]"
@@ -352,9 +352,9 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
         trigger: wrapper,
         start: "top top",
         end: () =>
-          `+=${(total - 1) * (isMobile() ? Math.max(300, window.innerHeight * 0.45) : Math.max(460, window.innerHeight * 0.62))}`,
+          `+=${(total - 1) * (isMobile() ? Math.max(260, window.innerHeight * 0.42) : Math.max(460, window.innerHeight * 0.62))}`,
         pin: true,
-        scrub: 0.55,
+        scrub: isMobile() ? true : 0.45,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -390,7 +390,7 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
       id="what-we-do"
       aria-labelledby="what-we-do-heading"
       className={`relative w-full max-w-full overflow-x-clip transition-colors duration-300 ${
-        isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#F4F1EA] text-[#0B0B0D]"
+        isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#EFEAF4] text-[#0B0B0D]"
       }`}
     >
       {/* Marigold Section-Break Header Band */}
@@ -440,7 +440,7 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
       {/* Unified Responsive Pinned Deck Stage (Mobile + Tablet + Desktop) */}
       <div
         ref={deckWrapperRef}
-        className={`relative flex h-[100svh] flex-col justify-between overflow-hidden pb-4 pt-[66px] transition-colors duration-300 md:pb-6 md:pt-[72px] ${
+        className={`relative flex h-[100dvh] min-h-[100svh] flex-col justify-between overflow-hidden pb-3 pt-[64px] transition-colors duration-300 md:pb-6 md:pt-[72px] ${
           isBawaal ? "bg-[#141418] text-[#F4F1EA]" : "bg-[#EFEAF4] text-[#0B0B0D]"
         }`}
       >
@@ -449,10 +449,10 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
           aria-hidden="true"
         />
 
-        {/* Always-Visible Deck Index & Jump Pills */}
-        <div className="relative z-30 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-2 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 lg:gap-2">
-            <span className="font-mono-label mr-1 hidden text-xs font-extrabold uppercase tracking-[0.16em] sm:inline">
+        {/* Always-Visible Deck Index & Jump Pills (all 8 fit cleanly on one row on mobile) */}
+        <div className="relative z-30 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-1.5 px-3 pb-1 pt-2 sm:gap-2 sm:px-6 md:pb-2 lg:px-8">
+          <div className="flex min-w-0 flex-nowrap items-center gap-1 sm:flex-wrap sm:gap-1.5 lg:gap-2">
+            <span className="font-mono-label mr-1 hidden shrink-0 text-xs font-extrabold uppercase tracking-[0.16em] sm:inline">
               03 // DECK
             </span>
             {services.map((s, idx) => {
@@ -463,7 +463,7 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
                   type="button"
                   onClick={() => jumpToCard(idx)}
                   aria-label={`Jump to service ${s.number}: ${s.title}`}
-                  className={`font-mono-label cursor-pointer rounded-full border-2 px-2 py-0.5 text-[10px] font-extrabold transition-all sm:px-3 sm:text-xs ${
+                  className={`font-mono-label shrink-0 cursor-pointer rounded-full border-2 px-1.5 py-0.5 text-[9px] font-extrabold transition-all sm:px-3 sm:text-xs ${
                     isActive
                       ? "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D] shadow-[2px_2px_0px_0px_#0B0B0D]"
                       : isBawaal
@@ -477,14 +477,14 @@ export function WhatWeDoSection({ mode, onExploreCta }: WhatWeDoSectionProps) {
             })}
           </div>
 
-          <span className="font-mono-label shrink-0 rounded-full border-2 border-[#0B0B0D] bg-[#FFD100] px-2.5 py-0.5 text-[10px] font-black tracking-widest text-[#0B0B0D] sm:px-3 sm:text-xs">
-            {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          <span className="font-mono-label shrink-0 rounded-full border-2 border-[#0B0B0D] bg-[#FFD100] px-2 py-0.5 text-[9px] font-black tracking-widest text-[#0B0B0D] sm:px-3 sm:text-xs">
+            {String(activeIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
           </span>
         </div>
 
         {/* Fanned Stacked Deck (auto-scales smoothly across mobile, tablet & desktop) */}
-        <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl items-center justify-center px-4 py-2 sm:px-6 lg:px-8">
-          <div className="relative h-[clamp(440px,67svh,520px)] w-full md:h-[clamp(300px,58svh,420px)]">
+        <div className="relative z-10 mx-auto my-auto flex w-full max-w-6xl items-center justify-center px-3 py-1 sm:px-6 md:py-2 lg:px-8">
+          <div className="relative h-[clamp(395px,63dvh,470px)] w-full md:h-[clamp(300px,58svh,420px)]">
             {services.map((service, index) => (
               <div
                 key={service.id}

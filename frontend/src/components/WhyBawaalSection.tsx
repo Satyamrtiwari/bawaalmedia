@@ -88,7 +88,8 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
         slides.forEach((slide, i) => {
           const offset = i - pos;
           gsap.set(slide, {
-            xPercent: offset * 108,
+            xPercent: offset * 100,
+            force3D: true,
             opacity: Math.abs(offset) > 1.05 ? 0 : 1,
             pointerEvents: Math.abs(offset) < 0.35 ? "auto" : "none",
             zIndex: Math.round(10 - Math.abs(offset)),
@@ -107,9 +108,9 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
         trigger: wrapper,
         start: "top top",
         end: () =>
-          `+=${(total - 1) * (isMobile() ? Math.max(280, window.innerHeight * 0.45) : Math.max(400, window.innerHeight * 0.58))}`,
+          `+=${(total - 1) * (isMobile() ? Math.max(260, window.innerHeight * 0.42) : Math.max(400, window.innerHeight * 0.58))}`,
         pin: true,
-        scrub: 0.5,
+        scrub: isMobile() ? true : 0.45,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onEnter: () => setInStage(true),
@@ -168,7 +169,9 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
     <section
       id="why-bawaal"
       aria-labelledby="why-bawaal-heading"
-      className="relative w-full max-w-full overflow-x-clip"
+      className={`relative w-full max-w-full overflow-x-clip transition-colors duration-300 ${
+        isBawaal ? "bg-[#0B0B0D]" : "bg-[#FFF8DC]"
+      }`}
     >
       {/* Marigold Section-Break Header Band */}
       <div
@@ -217,7 +220,7 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
       {/* Unified Horizontal Slide + 3D Flip Spotlight Stage */}
       <div
         ref={stageRef}
-        className={`relative flex h-[100svh] flex-col justify-between overflow-hidden pb-5 pt-[70px] transition-colors duration-300 md:pb-7 md:pt-[78px] ${
+        className={`relative flex h-[100dvh] min-h-[100svh] flex-col justify-between overflow-hidden pb-5 pt-[68px] transition-colors duration-300 md:pb-7 md:pt-[78px] ${
           isBawaal ? "bg-[#0B0B0D] text-[#F4F1EA]" : "bg-[#FFF8DC] text-[#0B0B0D]"
         }`}
       >
@@ -252,11 +255,11 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
                 <article
                   key={reason.number}
                   data-why-slide
-                  className={`absolute inset-0 flex flex-col items-center justify-center gap-6 will-change-transform md:grid md:grid-cols-12 md:gap-10 lg:gap-14 ${
+                  className={`absolute inset-0 flex flex-col items-center justify-center gap-5 px-4 will-change-transform md:grid md:grid-cols-12 md:gap-10 md:px-0 lg:gap-14 ${
                     idx > 0
                       ? isBawaal
-                        ? "md:border-l-[3px] md:border-[#F4F1EA] md:pl-10 lg:pl-14"
-                        : "md:border-l-[3px] md:border-[#0B0B0D] md:pl-10 lg:pl-14"
+                        ? "border-l-[3px] border-[#F4F1EA] md:pl-10 lg:pl-14"
+                        : "border-l-[3px] border-[#0B0B0D] md:pl-10 lg:pl-14"
                       : ""
                   }`}
                 >

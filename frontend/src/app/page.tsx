@@ -31,6 +31,13 @@ export default function HomePage() {
 
     gsap.registerPlugin(ScrollTrigger);
 
+    // Use native 60/120Hz touch scrolling on mobile/tablet to eliminate Lenis jitter & lag
+    const isTouchDevice =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+    if (isTouchDevice) {
+      return;
+    }
+
     const lenis = new Lenis({
       duration: 1.05,
       smoothWheel: true,

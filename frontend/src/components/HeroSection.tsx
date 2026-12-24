@@ -231,7 +231,7 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
       <ConfettiBurst />
 
       {/* Centered Hero Container (fluid vertical breathing room on taller phones like Pixel 9 Pro) */}
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-120px)] w-full max-w-6xl flex-col items-center justify-center gap-[clamp(0.75rem,2.6svh,1.75rem)] px-4 pb-10 pt-8 text-center sm:min-h-[calc(100svh-130px)] sm:gap-0 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col items-center justify-center gap-[clamp(0.75rem,2.6svh,1.75rem)] px-4 pb-10 pt-20 text-center sm:min-h-[calc(100svh-56px)] sm:gap-0 sm:px-6 sm:pb-14 sm:pt-24 lg:px-8">
         {/* 1. Original Tagline Pill */}
         <div
           data-hero-reveal
