@@ -173,12 +173,12 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
         isBawaal ? "bg-[#0B0B0D]" : "bg-[#FFF8DC]"
       }`}
     >
-      {/* Marigold Section-Break Header Band */}
+      {/* Soft Peach Section-Break Header Band */}
       <div
         className={`border-y-2 py-12 transition-colors duration-300 sm:py-16 ${
           isBawaal
             ? "border-[#FF3B1D] bg-[#0B0B0D] text-[#F4F1EA]"
-            : "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
+            : "border-[#0B0B0D] bg-[#FFE4C9] text-[#0B0B0D]"
         }`}
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-end gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">

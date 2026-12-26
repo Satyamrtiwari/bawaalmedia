@@ -44,7 +44,7 @@ export function SiteHeader({
         className={`fixed inset-x-0 top-0 z-40 w-full max-w-full overflow-x-clip border-b-2 transition-colors duration-300 ${
           isBawaal
             ? "border-[#F4F1EA]/20 bg-[#0B0B0D] text-[#F4F1EA]"
-            : "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
+            : "border-[#0B0B0D] bg-[#0E1A3D] text-[#F4F1EA]"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
@@ -58,8 +58,11 @@ export function SiteHeader({
               className="inline-block h-2.5 w-2.5 shrink-0 rotate-12 border-2 border-[#0B0B0D] bg-[#FF3B1D] transition-transform duration-200 group-hover:rotate-45 sm:h-3 sm:w-3"
               aria-hidden="true"
             />
-            <span className="font-display truncate text-xl tracking-wide sm:text-3xl">
-              {SITE_CONFIG.brandName}
+            <span className="font-display inline-flex items-center gap-1.5 truncate text-xl tracking-wide sm:text-2xl">
+              <span className="inline-block -rotate-1 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-1.5 py-0 text-[#0B0B0D] shadow-[2px_2px_0px_0px_#FFD100] transition-transform duration-200 group-hover:rotate-1 sm:px-2">
+                BAWAAL
+              </span>
+              <span className="text-[#F4F1EA]">MEDIA.</span>
             </span>
           </a>
 
@@ -73,10 +76,10 @@ export function SiteHeader({
                 key={item.href}
                 href={item.href}
                 data-cursor="interactive"
-                className={`font-mono-label relative text-xs font-bold tracking-[0.14em] transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-[#FF3B1D] after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                className={`font-mono-label relative text-xs font-bold tracking-[0.14em] transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-[#FFD100] after:transition-all after:duration-200 hover:after:w-full focus-visible:outline-2 focus-visible:outline-offset-4 ${
                   isBawaal
                     ? "text-[#F4F1EA] hover:text-[#FFD100] focus-visible:outline-[#FFD100]"
-                    : "text-[#0B0B0D] hover:text-[#0057FF] focus-visible:outline-[#0B0B0D]"
+                    : "text-[#F4F1EA] hover:text-[#FFD100] focus-visible:outline-[#FFD100]"
                 }`}
               >
                 {item.label}
@@ -122,7 +125,7 @@ export function SiteHeader({
               <MagneticButton
                 onClick={onOpenContact}
                 href={onOpenContact ? undefined : "#contact"}
-                className="font-mono-label poster-shadow-sm inline-flex items-center border-2 border-[#0B0B0D] bg-[#FF3B1D] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D]"
+                className="font-mono-label poster-shadow-sm inline-flex items-center border-2 border-[#0B0B0D] bg-[#FF3B1D] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD100]"
               >
                 START A CONVERSATION
               </MagneticButton>
@@ -165,7 +168,7 @@ export function SiteHeader({
             } ${
               isBawaal
                 ? "border-[#FF3B1D] bg-[#0B0B0D] text-[#F4F1EA]"
-                : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D]"
+                : "border-[#0B0B0D] bg-[#FFFFFF] text-[#0B0B0D]"
             }`}
           >
             <div

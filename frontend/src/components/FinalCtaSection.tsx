@@ -50,7 +50,7 @@ export function FinalCtaSection({
       className={`relative w-full max-w-full overflow-x-clip border-t-2 py-16 transition-colors duration-300 sm:py-24 ${
         isBawaal
           ? "border-[#FF3B1D] bg-[#0B0B0D] text-[#F4F1EA]"
-          : "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
+          : "border-[#0B0B0D] bg-[#E89D7C] text-[#0B0B0D]"
       }`}
     >
       <div className="halftone-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
