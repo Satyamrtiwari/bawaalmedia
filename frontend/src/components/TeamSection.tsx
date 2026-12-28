@@ -18,7 +18,7 @@ interface TeamSectionProps {
   mode: VisualMode;
 }
 
-const SHADOW_COLORS = ["#FFD100", "#FF2A85", "#0057FF", "#FF3B1D", "#FFD100"] as const;
+const SHADOW_COLORS = ["#FFD100", "#FF2A85", "#0057FF", "#FF3B1D", "#FFD100", "#0057FF", "#FF2A85"] as const;
 
 export function TeamSection({ mode }: TeamSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -163,9 +163,13 @@ export function TeamSection({ mode }: TeamSectionProps) {
                         onMouseEnter={() => setActiveIndex(idx)}
                         onFocus={() => setActiveIndex(idx)}
                         onClick={() => setActiveIndex(idx)}
-                        aria-label={`Spotlight ${member.name}, ${member.role}`}
+                        aria-label={
+                          member.role
+                            ? `Spotlight ${member.name}, ${member.role}`
+                            : `Spotlight ${member.name}`
+                        }
                         aria-pressed={isActive}
-                        title={`${member.name} — ${member.role}`}
+                        title={member.role ? `${member.name} — ${member.role}` : member.name}
                         className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#FFD100] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B1D] sm:h-16 sm:w-16 ${isActive
                             ? "-translate-y-1.5 scale-105 border-[#0B0B0D] shadow-[3px_3px_0px_0px_#FFD100] ring-2 ring-[#FF3B1D]"
                             : isBawaal
@@ -181,11 +185,12 @@ export function TeamSection({ mode }: TeamSectionProps) {
                           src={member.image}
                           alt={member.alt}
                           fill
+                          unoptimized
                           sizes="64px"
                           className={
                             isAvatar
                               ? "object-contain object-bottom pt-0.5"
-                              : "object-cover object-center"
+                              : "object-cover object-top"
                           }
                         />
                       </button>
@@ -266,7 +271,7 @@ export function TeamSection({ mode }: TeamSectionProps) {
                 >
                   {/* Corner Counter Pill */}
                   <span className="font-mono-label absolute right-3.5 top-3.5 z-20 rounded-full border-2 border-[#0B0B0D] bg-[#FF2A85] px-3 py-1 text-xs font-black tracking-widest text-[#0B0B0D] shadow-[2px_2px_0px_0px_#0B0B0D]">
-                    {String(activeIndex + 1).padStart(2, "0")} / 06
+                    {String(activeIndex + 1).padStart(2, "0")} / {String(TEAM_MEMBERS.length + 1).padStart(2, "0")}
                   </span>
 
                   {activeMember ? (
@@ -279,11 +284,12 @@ export function TeamSection({ mode }: TeamSectionProps) {
                         src={activeMember.image}
                         alt={activeMember.alt}
                         fill
+                        unoptimized
                         sizes="(max-width: 640px) 90vw, 380px"
                         className={
                           isAvatarPlaceholder(activeMember.image)
                             ? "object-contain object-bottom pt-4 transition-transform duration-500 ease-out group-hover:scale-105"
-                            : "object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                            : "object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                         }
                       />
                     </>
@@ -311,12 +317,14 @@ export function TeamSection({ mode }: TeamSectionProps) {
                     <p className="font-display truncate text-2xl uppercase leading-none tracking-wide sm:text-[1.75rem]">
                       {activeMember ? activeMember.name : FUTURE_MEMBER_SLOT.title}
                     </p>
-                    <p
-                      className={`font-mono-label mt-1 truncate text-xs font-bold uppercase tracking-wider ${isBawaal ? "text-[#FFD100]" : "text-[#52525B]"
-                        }`}
-                    >
-                      {activeMember ? activeMember.role : FUTURE_MEMBER_SLOT.subtitle}
-                    </p>
+                    {(!activeMember || activeMember.role) && (
+                      <p
+                        className={`font-mono-label mt-1 truncate text-xs font-bold uppercase tracking-wider ${isBawaal ? "text-[#FFD100]" : "text-[#52525B]"
+                          }`}
+                      >
+                        {activeMember ? activeMember.role : FUTURE_MEMBER_SLOT.subtitle}
+                      </p>
+                    )}
                   </div>
 
                   <span

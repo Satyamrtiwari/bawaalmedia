@@ -128,11 +128,12 @@ export function TeamModal({ open, onClose, mode }: TeamModalProps) {
                       src={member.image}
                       alt={member.alt}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 88vw, (max-width: 1024px) 44vw, 280px"
                       className={`transition-transform duration-300 group-hover:scale-[1.03] group-active:scale-[0.99] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100 ${
                         isAvatar
                           ? "object-contain object-bottom pt-2"
-                          : "object-cover object-center ring-4 ring-inset ring-[#FFD100]/90"
+                          : "object-cover object-top ring-4 ring-inset ring-[#FFD100]/90"
                       }`}
                     />
                   </div>
@@ -147,13 +148,15 @@ export function TeamModal({ open, onClose, mode }: TeamModalProps) {
                       <h4 className="font-display mt-2.5 text-2xl uppercase leading-tight tracking-wide">
                         {member.name}
                       </h4>
-                      <p
-                        className={`font-mono-label mt-1 text-xs font-bold uppercase tracking-wider ${
-                          isBawaal ? "text-[#FFD100]" : "text-[#27272A]"
-                        }`}
-                      >
-                        {member.role}
-                      </p>
+                      {member.role && (
+                        <p
+                          className={`font-mono-label mt-1 text-xs font-bold uppercase tracking-wider ${
+                            isBawaal ? "text-[#FFD100]" : "text-[#27272A]"
+                          }`}
+                        >
+                          {member.role}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </article>

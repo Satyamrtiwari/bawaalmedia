@@ -7,7 +7,7 @@ export interface TeamMember {
   /**
    * Image path under /public.
    * Swapping an illustrated avatar for a real photo is a one-line change here
-   * (e.g. "/team/khushi-avatar.png" -> "/team/khushi.jpg").
+   * (e.g. "/team/alisha-avatar.png" -> "/team/alisha.jpg").
    */
   readonly image: string;
   readonly alt: string;
@@ -34,11 +34,11 @@ export const TEAM_MEMBERS: readonly TeamMember[] = [
     accent: "vermilion",
   },
   {
-    id: "khushi-mehta",
-    name: "Khushi Mehta",
+    id: "alisha",
+    name: "Alisha",
     role: "Strategic Planner & Content Head",
-    image: "/team/khushi-avatar.png",
-    alt: "Illustrated Marigold pop-art bust avatar of Khushi Mehta, Strategic Planner & Content Head",
+    image: "/team/alisha.jpg",
+    alt: "Portrait of Alisha, Strategic Planner & Content Head at Bawaal Media",
     accent: "pink",
   },
   {
@@ -53,17 +53,33 @@ export const TEAM_MEMBERS: readonly TeamMember[] = [
     id: "rehan-bagwan",
     name: "Rehan Bagwan",
     role: "Operations Manager",
-    image: "/team/rehan-avatar.png",
-    alt: "Illustrated Marigold pop-art bust avatar of Rehan Bagwan, Operations Manager",
+    image: "/team/rehan.jpg",
+    alt: "Portrait of Rehan Bagwan, Operations Manager at Bawaal Media",
     accent: "vermilion",
   },
   {
     id: "satyam-tiwari",
     name: "Satyam Tiwari",
     role: "Developer",
-    image: "/team/satyam.png",
+    image: "/team/satyam.jpg",
     alt: "Portrait of Satyam Tiwari, Developer at Bawaal Media",
     accent: "pink",
+  },
+  {
+    id: "ayesha-pathan",
+    name: "Ayesha Pathan",
+    role: "Digital Marketing Executive",
+    image: "/team/ayesha.jpg",
+    alt: "Portrait of Ayesha Pathan, Digital Marketing Executive at Bawaal Media",
+    accent: "blue",
+  },
+  {
+    id: "vaishnavi",
+    name: "Vaishnavi",
+    role: "",
+    image: "/team/vaishnavi.jpg",
+    alt: "Portrait of Vaishnavi at Bawaal Media",
+    accent: "vermilion",
   },
 ] as const;
 
