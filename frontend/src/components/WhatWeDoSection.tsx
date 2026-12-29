@@ -270,7 +270,7 @@ function SplitCardContent({
             fill
             unoptimized
             quality={100}
-            priority={index === 0}
+            loading="lazy"
             sizes="(max-width: 768px) 100vw, 55vw"
             className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
           />

@@ -119,43 +119,9 @@
   animation: marquee-scroll var(--marquee-speed) linear infinite;
 }
 
-.marquee-wrapper:hover .animate-marquee {
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:active .animate-marquee {
   animation-play-state: paused;
-}
-
-/* Torn poster edge strip via pure CSS SVG mask */
-.torn-edge-bottom {
-  clip-path: polygon(
-    0% 0%,
-    100% 0%,
-    100% 72%,
-    97% 92%,
-    94% 68%,
-    90% 95%,
-    86% 74%,
-    82% 96%,
-    78% 70%,
-    74% 94%,
-    70% 76%,
-    66% 97%,
-    62% 72%,
-    58% 92%,
-    54% 70%,
-    50% 96%,
-    46% 74%,
-    42% 94%,
-    38% 70%,
-    34% 95%,
-    30% 72%,
-    26% 96%,
-    22% 74%,
-    18% 93%,
-    14% 70%,
-    10% 95%,
-    6% 73%,
-    3% 92%,
-    0% 75%
-  );
 }
 
 /* Modal transitions (200ms fade + scale; reduced motion skips scale) */

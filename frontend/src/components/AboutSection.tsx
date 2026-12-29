@@ -498,17 +498,17 @@ export function AboutSection({ mode }: AboutSectionProps) {
             />
           </p>
 
-          {/* 4 Retro Stamped Ribbon Capsules (05 style) — gentle bounce + lively hover move */}
+          {/* 4 Retro Stamped Ribbon Capsules (05 style) — single-column on narrow phones, 2x2 on sm+ */}
           <ul
             aria-label="Core disciplines"
-            className="mt-8 grid max-w-[460px] grid-cols-2 gap-x-4 gap-y-5 pr-2 sm:gap-x-5 sm:gap-y-6 sm:pr-0"
+            className="mt-8 grid max-w-[460px] grid-cols-1 gap-x-4 gap-y-4 pr-2 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-6 sm:pr-0"
           >
             {ABOUT_CONTENT.pillarsPreview.map((pillar, idx) => {
               const style = PILLAR_STYLES[idx % PILLAR_STYLES.length]!;
               return (
                 <li key={pillar} data-pillar-bounce>
                   <div
-                    className={`group/pill relative inline-flex w-full cursor-pointer select-none transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:scale-[1.06] active:scale-[0.98] ${style.hoverRotate}`}
+                    className={`group/pill relative inline-flex w-full cursor-pointer select-none transition-transform duration-200 ease-out hover:-translate-y-1.5 hover:scale-[1.06] active:-translate-y-1 active:scale-[0.98] ${style.hoverRotate}`}
                   >
                     {/* Colored hard offset pill backing */}
                     <span
@@ -519,7 +519,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
 
                     {/* Main Cream Capsule Body */}
                     <div
-                      className={`relative z-10 flex w-full items-center justify-center gap-1.5 rounded-full border-[2.5px] pl-2.5 pr-4 py-2.5 sm:gap-2.5 sm:px-5 sm:py-3 ${
+                      className={`relative z-10 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border-[2.5px] pl-3 pr-5 py-2.5 sm:gap-2.5 sm:px-5 sm:py-3 ${
                         isBawaal
                           ? "border-[#F4F1EA] bg-[#1C1C21] text-[#F4F1EA]"
                           : "border-[#0B0B0D] bg-[#FAF6EE] text-[#0B0B0D]"
@@ -613,6 +613,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
                         src={PHONE_STRATEGY_IMAGE}
                         alt="Strategy planning board with sticky notes"
                         fill
+                        loading="lazy"
                         quality={95}
                         sizes="(max-width: 640px) 45vw, 320px"
                         className="object-cover"
@@ -625,6 +626,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
                         src={PHONE_BRANDING_IMAGE}
                         alt="Brand design moodboard"
                         fill
+                        loading="lazy"
                         quality={95}
                         sizes="(max-width: 640px) 45vw, 320px"
                         className="object-cover"
@@ -682,6 +684,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
                         src={PHONE_HIGHLIGHTS_IMAGE}
                         alt="Young creative photographer holding a DSLR camera"
                         fill
+                        loading="lazy"
                         quality={95}
                         sizes="(max-width: 640px) 45vw, 320px"
                         className="object-cover object-top"
@@ -755,6 +758,7 @@ export function AboutSection({ mode }: AboutSectionProps) {
                         src={ABOUT_STUDIO_IMAGE}
                         alt="Bawaal Media creative team collaborating around moodboards and cameras"
                         fill
+                        loading="lazy"
                         quality={95}
                         sizes="(max-width: 640px) 55vw, 420px"
                         className="object-cover object-center transition-transform duration-500 ease-out hover:scale-105"

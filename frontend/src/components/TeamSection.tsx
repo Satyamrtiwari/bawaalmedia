@@ -185,6 +185,7 @@ export function TeamSection({ mode }: TeamSectionProps) {
                           src={member.image}
                           alt={member.alt}
                           fill
+                          loading="lazy"
                           unoptimized
                           sizes="64px"
                           className={
@@ -284,6 +285,7 @@ export function TeamSection({ mode }: TeamSectionProps) {
                         src={activeMember.image}
                         alt={activeMember.alt}
                         fill
+                        loading="lazy"
                         unoptimized
                         sizes="(max-width: 640px) 90vw, 380px"
                         className={

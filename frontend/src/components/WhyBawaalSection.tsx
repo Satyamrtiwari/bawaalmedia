@@ -321,6 +321,7 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
                             src={imgSrc}
                             alt={reason.title}
                             fill
+                            loading="lazy"
                             sizes="(max-width: 768px) 62vw, 350px"
                             className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                           />
@@ -376,7 +377,7 @@ export function WhyBawaalSection({ mode }: WhyBawaalSectionProps) {
                   type="button"
                   onClick={() => jumpToReason(idx)}
                   aria-label={`Jump to reason ${reason.number}: ${reason.title}`}
-                  className={`font-mono-label relative cursor-pointer px-2 pb-2 pt-3 text-center text-[10px] font-extrabold uppercase tracking-wider transition-colors sm:px-3 sm:text-xs md:text-left ${
+                  className={`font-mono-label relative min-h-[44px] cursor-pointer px-2 pb-2 pt-3 text-center text-[10px] font-extrabold uppercase tracking-wider transition-colors sm:px-3 sm:text-xs md:text-left ${
                     isActive
                       ? isBawaal
                         ? "text-[#F4F1EA]"

@@ -230,7 +230,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
             type="button"
             onClick={handleCloseModal}
             aria-label="Close contact form"
-            className="poster-shadow-sm inline-flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B1D]"
+            className="poster-shadow-sm inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B1D]"
           >
             <X className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
           </button>
@@ -317,7 +317,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? "lead-name-error" : undefined}
                       {...register("name")}
-                      className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+                      className="min-h-[44px] w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-base text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.name && (
                       <p
@@ -349,7 +349,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                         errors.email ? "lead-email-error" : undefined
                       }
                       {...register("email")}
-                      className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+                      className="min-h-[44px] w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-base text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.email && (
                       <p
@@ -383,7 +383,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                         errors.phone ? "lead-phone-error" : undefined
                       }
                       {...register("phone")}
-                      className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+                      className="min-h-[44px] w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-base text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.phone && (
                       <p
@@ -415,7 +415,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                         errors.company ? "lead-company-error" : undefined
                       }
                       {...register("company")}
-                      className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+                      className="min-h-[44px] w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-base text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                     />
                     {errors.company && (
                       <p
@@ -453,7 +453,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                           type="button"
                           onClick={() => toggleService(srv.id)}
                           aria-pressed={checked}
-                          className={`font-mono-label border-2 px-2.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B1D] ${
+                          className={`font-mono-label min-h-[44px] border-2 px-3 py-2 text-xs font-bold transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B1D] ${
                             checked
                               ? "border-[#0B0B0D] bg-[#FFD100] text-[#0B0B0D]"
                               : "border-[#0B0B0D]/35 bg-[#FFFFFF] text-[#0B0B0D] hover:border-[#0B0B0D]"
@@ -494,7 +494,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                       errors.message ? "lead-message-error" : undefined
                     }
                     {...register("message")}
-                    className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+                    className="w-full border-2 border-[#0B0B0D] bg-[#FFFFFF] px-3 py-2.5 text-base text-[#0B0B0D] placeholder:text-[#52525B] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
                   />
                   {errors.message && (
                     <p
@@ -541,7 +541,7 @@ export function ContactModal({ open, onClose, mode }: ContactModalProps) {
                   <button
                     type="submit"
                     disabled={submitState === "submitting"}
-                    className="font-mono-label poster-shadow-sm inline-flex items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D] disabled:cursor-wait disabled:opacity-75"
+                    className="font-mono-label poster-shadow-sm inline-flex min-h-[44px] items-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D] active:scale-[0.98] disabled:cursor-wait disabled:opacity-75"
                   >
                     {submitState === "submitting" && (
                       <Loader2

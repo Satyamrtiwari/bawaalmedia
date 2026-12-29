@@ -230,8 +230,8 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
       {/* Candy-Crush style bottom-left party-popper confetti rain on load/refresh */}
       <ConfettiBurst />
 
-      {/* Centered Hero Container (fluid vertical breathing room on taller phones like Pixel 9 Pro) */}
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col items-center justify-center gap-[clamp(0.75rem,2.6svh,1.75rem)] px-4 pb-10 pt-20 text-center sm:min-h-[calc(100svh-56px)] sm:gap-0 sm:px-6 sm:pb-14 sm:pt-24 lg:px-8">
+      {/* Centered Hero Container (fluid vertical breathing room on taller phones) */}
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col items-center justify-center gap-[clamp(0.75rem,2.4svh,1.75rem)] px-4 pb-10 pt-20 text-center sm:min-h-[calc(100svh-56px)] sm:gap-0 sm:px-6 sm:pb-14 sm:pt-24 lg:px-8">
         {/* 1. Original Tagline Pill */}
         <div
           data-hero-reveal
@@ -271,19 +271,19 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
           </span>
         </p>
 
-        {/* 3. Exact Original Centered Headline + 4 Floating Corner Social Stickers */}
-        <div className="relative mx-auto w-full max-w-4xl px-8 py-6 sm:px-14 sm:py-4">
+        {/* 3. Exact Original Centered Headline + Floating Corner Social Stickers (sm+ only) */}
+        <div className="relative mx-auto w-full max-w-4xl px-2 py-2 sm:px-14 sm:py-4">
           {SOCIAL_BADGES.map((badge) => (
             <div
               key={badge.id}
               data-social-float
-              className={`absolute z-20 ${badge.positionClass}`}
+              className={`absolute z-20 hidden sm:block ${badge.positionClass}`}
             >
               <span
                 role="img"
                 aria-label={badge.label}
                 title={badge.label}
-                className={`poster-shadow-sm flex h-[clamp(2.5rem,10.5vw,3.15rem)] w-[clamp(2.5rem,10.5vw,3.15rem)] cursor-pointer items-center justify-center rounded-xl border-2 border-[#0B0B0D] transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-125 hover:rotate-12 sm:h-14 sm:w-14 sm:rounded-2xl md:h-16 md:w-16 ${badge.baseRotate} ${badge.bgClass}`}
+                className={`poster-shadow-sm flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl border-2 border-[#0B0B0D] transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-125 hover:rotate-12 active:scale-110 active:rotate-6 md:h-16 md:w-16 ${badge.baseRotate} ${badge.bgClass}`}
               >
                 {badge.icon}
               </span>
@@ -292,7 +292,7 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
 
           <h1
             data-hero-reveal
-            className={`font-display text-[clamp(2.65rem,11.6vw,4.15rem)] uppercase leading-[0.94] tracking-tight sm:text-[5rem] sm:leading-[0.92] lg:text-[6.1rem] xl:text-[6.85rem] ${
+            className={`font-display text-[clamp(2.35rem,10.6vw,6.85rem)] uppercase leading-[0.94] tracking-tight sm:leading-[0.92] ${
               isBawaal ? "text-[#F4F1EA]" : "text-[#0B0B0D]"
             }`}
           >
@@ -300,7 +300,7 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
             <span className="mt-1 block sm:mt-2">
               <span
                 ref={bawaalWordRef}
-                className={`poster-shadow relative mx-1 inline-block -rotate-1 border-2 px-3 py-0.5 sm:mx-2 sm:px-4 ${
+                className={`poster-shadow relative mx-1 inline-block max-w-full -rotate-1 border-2 px-2.5 py-0.5 sm:mx-2 sm:px-4 ${
                   isBawaal
                     ? "border-[#F4F1EA] bg-[#FF3B1D] text-[#0B0B0D]"
                     : "border-[#0B0B0D] bg-[#FF3B1D] text-[#0B0B0D]"
@@ -313,15 +313,15 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
           </h1>
         </div>
 
-        {/* 4. Exact Original Primary & Secondary CTAs (centered, original colors & shadows) */}
+        {/* 4. Exact Original Primary & Secondary CTAs (44px+ tap targets, active feedback) */}
         <div
           data-hero-reveal
-          className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+          className="mt-2 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:mt-8 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
           <MagneticButton
             onClick={onPrimaryCta}
             href={onPrimaryCta ? undefined : "#contact"}
-            className="font-mono-label poster-shadow inline-flex w-full items-center justify-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D] sm:w-auto sm:px-7 sm:text-sm"
+            className="font-mono-label poster-shadow inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 border-[#0B0B0D] bg-[#FF3B1D] px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0B0B0D] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0D] sm:w-auto sm:px-7 sm:text-sm"
           >
             <span>{HERO_CONTENT.primaryCta}</span>
             <ArrowUpRight className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
@@ -329,15 +329,34 @@ export function HeroSection({ mode, onPrimaryCta }: HeroSectionProps) {
 
           <MagneticButton
             href="#what-we-do"
-            className={`font-mono-label poster-shadow-sm inline-flex w-full items-center justify-center gap-2 border-2 px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto sm:px-7 sm:text-sm ${
+            className={`font-mono-label poster-shadow-sm inline-flex min-h-[44px] w-full items-center justify-center gap-2 border-2 px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] transition-all hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 sm:w-auto sm:px-7 sm:text-sm ${
               isBawaal
-                ? "border-[#F4F1EA] bg-[#1C1C21] text-[#F4F1EA] hover:bg-[#FFD100] hover:text-[#0B0B0D] focus-visible:outline-[#FFD100]"
-                : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D] hover:bg-[#0057FF] hover:text-[#F4F1EA] focus-visible:outline-[#0B0B0D]"
+                ? "border-[#F4F1EA] bg-[#1C1C21] text-[#F4F1EA] hover:bg-[#FFD100] hover:text-[#0B0B0D] active:bg-[#FFD100] active:text-[#0B0B0D] focus-visible:outline-[#FFD100]"
+                : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D] hover:bg-[#0057FF] hover:text-[#F4F1EA] active:bg-[#0057FF] active:text-[#F4F1EA] focus-visible:outline-[#0B0B0D]"
             }`}
           >
             <span>EXPLORE OUR MADNESS</span>
             <ArrowDown className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
           </MagneticButton>
+        </div>
+
+        {/* Mobile-only social media badges neatly stacked below CTAs (zero headline overlap) */}
+        <div
+          data-hero-reveal
+          className="mt-2 flex items-center justify-center gap-3.5 sm:hidden"
+        >
+          {SOCIAL_BADGES.map((badge) => (
+            <span
+              key={`mob-${badge.id}`}
+              data-social-float
+              role="img"
+              aria-label={badge.label}
+              title={badge.label}
+              className={`poster-shadow-sm flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border-2 border-[#0B0B0D] transition-transform duration-200 active:scale-115 active:rotate-12 ${badge.baseRotate} ${badge.bgClass}`}
+            >
+              {badge.icon}
+            </span>
+          ))}
         </div>
       </div>
 

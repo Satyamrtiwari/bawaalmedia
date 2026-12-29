@@ -99,7 +99,7 @@ export function SiteHeader({
                   : "Bawaal Mode is OFF. Activate dark Signal Ink mode."
               }
               data-cursor="interactive"
-              className={`font-mono-label poster-shadow-sm inline-flex shrink-0 items-center gap-1.5 border-2 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] sm:px-3 ${
+              className={`font-mono-label poster-shadow-sm inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-2 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] sm:px-3 ${
                 isBawaal
                   ? "border-[#FFD100] bg-[#FF3B1D] text-[#0B0B0D]"
                   : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D] hover:bg-[#FF2A85]"
@@ -137,7 +137,7 @@ export function SiteHeader({
               aria-expanded={mobileOpen}
               aria-haspopup="dialog"
               aria-label="Open navigation menu"
-              className={`inline-flex h-9 w-9 items-center justify-center border-2 lg:hidden ${
+              className={`inline-flex h-11 w-11 items-center justify-center border-2 transition-transform active:scale-95 lg:hidden ${
                 isBawaal
                   ? "border-[#F4F1EA] bg-[#1C1C21] text-[#F4F1EA]"
                   : "border-[#0B0B0D] bg-[#F4F1EA] text-[#0B0B0D]"
@@ -189,7 +189,7 @@ export function SiteHeader({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="poster-shadow-sm inline-flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] text-[#0B0B0D]"
+                className="poster-shadow-sm inline-flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] text-[#0B0B0D] transition-transform active:scale-95"
               >
                 <X className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
               </button>
@@ -206,7 +206,7 @@ export function SiteHeader({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="font-display flex items-center justify-between border-b-2 border-current/15 pb-2.5 text-2xl tracking-wide"
+                    className="font-display flex min-h-[44px] items-center justify-between border-b-2 border-current/15 pb-2.5 text-2xl tracking-wide transition-colors active:text-[#FF3B1D]"
                   >
                     <span>{item.label}</span>
                     <span className="font-mono-label border border-[#0B0B0D] bg-[#FFD100] px-2 py-0.5 text-xs font-extrabold text-[#0B0B0D]">
@@ -220,7 +220,7 @@ export function SiteHeader({
                     setMobileOpen(false);
                     onOpenContact?.();
                   }}
-                  className="font-mono-label poster-shadow-sm mt-3 inline-flex w-full items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D]"
+                  className="font-mono-label poster-shadow-sm mt-3 inline-flex min-h-[44px] w-full items-center justify-center border-2 border-[#0B0B0D] bg-[#FF3B1D] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0B0B0D] active:scale-[0.98]"
                 >
                   START A CONVERSATION
                 </button>

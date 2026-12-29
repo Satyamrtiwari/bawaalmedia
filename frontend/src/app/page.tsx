@@ -1,22 +1,42 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AboutSection } from "@/components/AboutSection";
-import { ContactModal } from "@/components/ContactModal";
-import { CustomCursor } from "@/components/CustomCursor";
-import { FinalCtaSection } from "@/components/FinalCtaSection";
 import { HeroSection } from "@/components/HeroSection";
 import { IntroLoader } from "@/components/IntroLoader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { TeamSection } from "@/components/TeamSection";
 import { TornPosterDivider } from "@/components/TornPosterDivider";
-import { WhatWeDoSection } from "@/components/WhatWeDoSection";
-import { WhyBawaalSection } from "@/components/WhyBawaalSection";
 import { SITE_CONFIG, type VisualMode } from "@/data/site-content";
+
+const CustomCursor = dynamic(
+  () => import("@/components/CustomCursor").then((m) => m.CustomCursor),
+  { ssr: false }
+);
+const AboutSection = dynamic(
+  () => import("@/components/AboutSection").then((m) => m.AboutSection)
+);
+const WhatWeDoSection = dynamic(
+  () => import("@/components/WhatWeDoSection").then((m) => m.WhatWeDoSection)
+);
+const WhyBawaalSection = dynamic(
+  () => import("@/components/WhyBawaalSection").then((m) => m.WhyBawaalSection)
+);
+const TeamSection = dynamic(
+  () => import("@/components/TeamSection").then((m) => m.TeamSection)
+);
+const FinalCtaSection = dynamic(
+  () => import("@/components/FinalCtaSection").then((m) => m.FinalCtaSection)
+);
+const SiteFooter = dynamic(
+  () => import("@/components/SiteFooter").then((m) => m.SiteFooter)
+);
+const ContactModal = dynamic(
+  () => import("@/components/ContactModal").then((m) => m.ContactModal),
+  { ssr: false }
+);
 
 export default function HomePage() {
   const [mode, setMode] = useState<VisualMode>("marigold");
@@ -120,11 +140,13 @@ export default function HomePage() {
         />
       </main>
       <SiteFooter mode={mode} />
-      <ContactModal
-        open={contactOpen}
-        onClose={() => setContactOpen(false)}
-        mode={mode}
-      />
+      {contactOpen && (
+        <ContactModal
+          open={contactOpen}
+          onClose={() => setContactOpen(false)}
+          mode={mode}
+        />
+      )}
     </>
   );
 }
